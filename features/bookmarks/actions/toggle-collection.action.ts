@@ -4,8 +4,8 @@ import { updateTag } from "next/cache"
 
 import { createClient } from "@/lib/supabase/server"
 import { resolveMangaId } from "@/lib/supabase/resolveMangaId"
+import { ensureBookmark } from "@/lib/supabase/ensureBookmark"
 import { UUID_RE } from "@/lib/supabase/constants"
-import { getUserId } from "@/lib/supabase/getUserId"
 
 export const toggleCollectionAction = async (
     collectionId: string,
@@ -15,28 +15,40 @@ export const toggleCollectionAction = async (
     if (!UUID_RE.test(collectionId)) return { error: "Invalid collection" }
 
     const supabase = await createClient()
-    const userId = await getUserId(supabase)
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return { error: "Not authenticated" }
 
-    if (!userId) return { error: "Not authenticated" }
-
-    const mangaId = await resolveMangaId(supabase, externalId)
-    if (!mangaId) return { error: "Manga not found" }
+    let mangaId: string | null
+    if (add) {
+        const ensured = await ensureBookmark(supabase, user.id, externalId)
+        if ("error" in ensured) return { error: ensured.error }
+        mangaId = ensured.id
+    } else {
+        mangaId = await resolveMangaId(supabase, externalId)
+        if (!mangaId) return { error: "Manga not found" }
+    }
 
     const { error } = add
         ? await supabase
               .from("collection_items")
               .upsert(
-                  { list_id: collectionId, manga_id: mangaId },
-                  { onConflict: "list_id,manga_id", ignoreDuplicates: true },
+                  { collection_id: collectionId, manga_id: mangaId },
+                  { onConflict: "collection_id,manga_id", ignoreDuplicates: true },
               )
         : await supabase
               .from("collection_items")
               .delete()
-              .eq("list_id", collectionId)
+              .eq("collection_id", collectionId)
               .eq("manga_id", mangaId)
 
     if (error) return { error: error.message }
 
-    updateTag(`collections-${userId}`)
+    updateTag(`collections-${user.id}`)
+    if (add) {
+        updateTag(`recently-added-${user.id}`)
+        updateTag(`status-counts-${user.id}`)
+    }
     return { success: true }
 }

@@ -15,8 +15,6 @@ type RetryOptions = {
     baseDelayMs?: number
     maxDelayMs?: number
     retryOn?: number[]
-    // Default: a 404 shows Next's not-found page (pages).
-    // Set true in server actions / background code to get an ApiError(404) instead.
     throwOnNotFound?: boolean
 }
 
@@ -44,7 +42,7 @@ const fetchWithRetry = async <T>(
         try {
             res = await fetch(url, options)
         } catch (err) {
-            if (options?.signal?.aborted) throw err // the caller cancelled, don't retry
+            if (options?.signal?.aborted) throw err
             if (attempt < retries) {
                 await sleep(calcBackoff(baseDelayMs, attempt, maxDelayMs))
                 continue

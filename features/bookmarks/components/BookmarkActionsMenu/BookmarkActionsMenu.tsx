@@ -62,7 +62,7 @@ export const BookmarkActionsMenu = ({
             }
             actions[itemId]?.()
         },
-        [remove, openAddToCollectionModal, externalId],
+        [remove, openAddToCollectionModal, externalId, searchParams, router, pathname],
     )
 
     const handleStatusChange = useCallback(

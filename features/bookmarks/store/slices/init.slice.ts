@@ -18,6 +18,12 @@ export const createInitSlice = (set: StoreSet) => ({
             set({
                 isGuest: true,
                 bookmarks: getLocalBookmarks(),
+                activeBookmark: null,
+                collections: [],
+                continueReading: [],
+                recentlyAdded: [],
+                statusCounts: {},
+                stats: null,
             })
         } else {
             set({

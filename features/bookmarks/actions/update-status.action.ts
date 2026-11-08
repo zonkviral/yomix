@@ -3,22 +3,22 @@
 import { updateTag } from "next/cache"
 
 import { createClient } from "@/lib/supabase/server"
-import { resolveMangaId } from "@/lib/supabase/resolveMangaId"
+import { ensureBookmark } from "@/lib/supabase/ensureBookmark"
 import { READ_STATUSES } from "@/lib/supabase/constants"
 
 import { ReadStatus } from "@/lib/supabase/type"
-import { getUserId } from "@/lib/supabase/getUserId"
 
 export const updateReadStatus = async (externalId: string, status: ReadStatus) => {
     if (!READ_STATUSES.includes(status)) return { error: "Invalid status" }
 
     const supabase = await createClient()
-    const userId = await getUserId(supabase)
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+    if (!user) return { error: "Not authenticated" }
 
-    if (!userId) return { error: "Not authenticated" }
-
-    const mangaId = await resolveMangaId(supabase, externalId)
-    if (!mangaId) return { error: "Manga not found" }
+    const ensured = await ensureBookmark(supabase, user.id, externalId)
+    if ("error" in ensured) return { error: ensured.error }
 
     const now = new Date().toISOString()
     const { error } = await supabase
@@ -28,12 +28,13 @@ export const updateReadStatus = async (externalId: string, status: ReadStatus) =
             completed_at: status === "completed" ? now : null,
             ...(status === "reading" ? { started_at: now } : {}),
         })
-        .eq("user_id", userId)
-        .eq("manga_id", mangaId)
+        .eq("user_id", user.id)
+        .eq("manga_id", ensured.id)
 
     if (error) return { error: error.message }
 
-    updateTag(`status-counts-${userId}`)
-    updateTag(`continue-reading-${userId}`)
+    updateTag(`recently-added-${user.id}`) // the bookmark may be new
+    updateTag(`status-counts-${user.id}`)
+    updateTag(`continue-reading-${user.id}`)
     return { success: true }
 }

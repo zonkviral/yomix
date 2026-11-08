@@ -1,16 +1,21 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef } from "react"
 
 import { useBookmark } from "../../hooks/useBookmark"
+import { useBookmarkView } from "../../hooks/useBookmarkView"
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
+
+import { useBookmarksStore } from "../../store/bookmarks.store"
 
 import { Manga } from "@/lib/supabase/type"
 
 import { cn } from "@/utils/cn"
 
-import { Bookmark, ChevronDown } from "lucide-react"
+import { Bookmark, Check, ChevronDown } from "lucide-react"
+
+import { menuItems } from "../../constants/menu"
 
 const PARTICLE_COLORS = ["#fb7185", "#f43f5e", "#fda4af", "#fbbf24", "#fb923c"]
 const ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -21,14 +26,16 @@ interface BookmarkButtonProps {
 }
 
 export const BookmarkButton = ({ mangaId, manga }: BookmarkButtonProps) => {
-    const [hasMounted, setHasMounted] = useState(false)
     const { isBookmarked, isToggling, toggle } = useBookmark(mangaId, manga)
     const btnRef = useRef<HTMLButtonElement>(null)
     const heartRef = useRef<SVGSVGElement>(null)
 
-    useEffect(() => {
-        setHasMounted(true)
-    }, [])
+    const statusOptions = menuItems.find((item) => item.options)?.options ?? []
+    const bookmark = useBookmarksStore((s) => s.getByExternalId(mangaId))
+    const updateStatus = useBookmarksStore((s) => s.updateStatus)
+
+    const { ready } = useBookmarkView(mangaId, bookmark)
+
     const handleClick = async () => {
         if (isToggling) return
 
@@ -68,6 +75,10 @@ export const BookmarkButton = ({ mangaId, manga }: BookmarkButtonProps) => {
         }
     }
 
+    if (!ready) {
+        return <div className="h-12 w-44 animate-pulse rounded-xl bg-neutral-800" />
+    }
+
     return (
         <>
             <div
@@ -80,7 +91,7 @@ export const BookmarkButton = ({ mangaId, manga }: BookmarkButtonProps) => {
                 <button
                     ref={btnRef}
                     onClick={handleClick}
-                    disabled={isToggling || !hasMounted}
+                    disabled={isToggling || !ready}
                     className="rounded-l-xl px-3 hover:bg-neutral-800 hover:shadow-lg hover:shadow-neutral-900/70"
                 >
                     <Bookmark
@@ -101,16 +112,31 @@ export const BookmarkButton = ({ mangaId, manga }: BookmarkButtonProps) => {
                     >
                         <ChevronDown className="w-5 text-white/50 transition-all group-data-[state=open]:rotate-180" />
                     </DropdownMenu.Trigger>
-                    <DropdownMenu.Content className="z-50 rounded bg-neutral-800 p-2 text-sm text-white shadow-md">
-                        <DropdownMenu.Item className="cursor-pointer rounded px-2 py-1 hover:bg-neutral-700">
-                            Читаю
-                        </DropdownMenu.Item>
-                        <DropdownMenu.Item className="cursor-pointer rounded px-2 py-1 hover:bg-neutral-700">
-                            Прочитано
-                        </DropdownMenu.Item>
-                        <DropdownMenu.Item className="cursor-pointer rounded px-2 py-1 hover:bg-neutral-700">
-                            Запланировано
-                        </DropdownMenu.Item>
+                    <DropdownMenu.Content
+                        align="end"
+                        sideOffset={4}
+                        className="z-50 min-w-52 rounded bg-neutral-800 p-2 text-sm text-white shadow-md"
+                    >
+                        {statusOptions.map((option) => {
+                            const Icon = option.icon
+                            return (
+                                <DropdownMenu.Item
+                                    key={option.value}
+                                    disabled={!manga}
+                                    onSelect={() => {
+                                        if (!isBookmarked && manga) toggle()
+                                        return manga && updateStatus(mangaId, option.value, manga)
+                                    }}
+                                    className="flex cursor-pointer items-center rounded px-2 py-1.5 outline-none hover:bg-neutral-700"
+                                >
+                                    {Icon && <Icon className={`mr-2 w-4 ${option.color}`} />}
+                                    <span>{option.label}</span>
+                                    {bookmark?.read_status === option.value && (
+                                        <Check className="ml-auto w-3" />
+                                    )}
+                                </DropdownMenu.Item>
+                            )
+                        })}
                     </DropdownMenu.Content>
                 </DropdownMenu.Root>
             </div>

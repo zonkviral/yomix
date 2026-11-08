@@ -39,7 +39,7 @@ export interface Collection {
     color: string
     is_public: boolean
     position: number
-    manga_ids?: string[]
+    external_ids?: string[]
     created_at: string
     updated_at: string
 }

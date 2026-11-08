@@ -5,9 +5,9 @@ import { reorderCollectionsAction } from "../../actions/reorder-collection.actio
 import { toggleCollectionAction } from "../../actions/toggle-collection.action"
 
 import { StoreGet, StoreSet } from "../types"
-import { Collection } from "@/lib/supabase/type"
+import { Collection, Manga } from "@/lib/supabase/type"
 
-import { isInCollectionHandler } from "../helpers"
+import { isInCollectionHandler, makeOptimisticBookmark } from "../helpers"
 
 export const collectionSlice = (set: StoreSet, get: StoreGet) => ({
     createCollection: async (name: string, icon: string, color: string, isPublic?: boolean) => {
@@ -69,28 +69,33 @@ export const collectionSlice = (set: StoreSet, get: StoreGet) => ({
         return result
     },
 
-    toggleCollection: async (collectionId: string, externalId: string) => {
-        const previous = get().collections
-        const collection = previous.find((c) => c.id === collectionId)
+    toggleCollection: async (collectionId: string, externalId: string, manga?: Manga) => {
+        const { collections, bookmarks, activeBookmark } = get()
+        const previous = { collections, bookmarks, activeBookmark }
+
+        const collection = collections.find((c) => c.id === collectionId)
         if (!collection) return { error: "Collection not found" }
 
         const add = !isInCollectionHandler(collection, externalId)
+        const created =
+            add && manga && !get().isBookmarked(externalId) ? makeOptimisticBookmark(manga) : null
 
-        set((state) => ({
-            collections: state.collections.map((c) =>
+        set((s) => ({
+            collections: s.collections.map((c) =>
                 c.id === collectionId
                     ? {
                           ...c,
-                          manga_ids: add
-                              ? [...(c.manga_ids ?? []), externalId]
-                              : (c.manga_ids ?? []).filter((id) => id !== externalId),
+                          external_ids: add
+                              ? [...(c.external_ids ?? []), externalId]
+                              : (c.external_ids ?? []).filter((id) => id !== externalId),
                       }
                     : c,
             ),
+            ...(created ? { bookmarks: [created, ...s.bookmarks], activeBookmark: created } : {}),
         }))
 
         const result = await toggleCollectionAction(collectionId, externalId, add)
-        if (result.error) set({ collections: previous })
+        if (result.error) set(previous)
         return result
     },
 

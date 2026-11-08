@@ -3,7 +3,12 @@ import { removeBookmark } from "../../actions/remove-bookmark.action"
 
 import { addLocalBookmark, removeLocalBookmark } from "../../services/local-storage"
 
-import { filterByExternalId, addToToggling, removeFromToggling } from "../helpers"
+import {
+    filterByExternalId,
+    addToToggling,
+    removeFromToggling,
+    makeOptimisticBookmark,
+} from "../helpers"
 
 import { Manga, Bookmark } from "@/lib/supabase/type"
 import { StoreSet, StoreGet } from "../types"
@@ -16,8 +21,7 @@ export const createToggleSlice = (set: StoreSet, get: StoreGet) => ({
         set((s) => ({ toggling: addToToggling(s.toggling, externalId) }))
 
         const previous = { bookmarks: get().bookmarks, activeBookmark: get().activeBookmark }
-        const wasBookmarked = get().isBookmarked(externalId) // also looks at activeBookmark
-
+        const wasBookmarked = get().isBookmarked(externalId)
         try {
             if (wasBookmarked) await handleRemove(externalId, isGuest, set)
             else await handleAdd(externalId, manga, isGuest, set)
@@ -36,6 +40,10 @@ const handleRemove = async (externalId: string, isGuest: boolean, set: StoreSet)
         bookmarks: filterByExternalId(s.bookmarks, externalId),
         activeBookmark:
             s.activeBookmark?.manga.external_id === externalId ? null : s.activeBookmark,
+        collections: s.collections.map((c) => ({
+            ...c,
+            external_ids: c.external_ids?.filter((id) => id !== externalId),
+        })),
     }))
 
     if (isGuest) {
@@ -48,15 +56,7 @@ const handleRemove = async (externalId: string, isGuest: boolean, set: StoreSet)
 }
 
 const handleAdd = async (externalId: string, manga: Manga, isGuest: boolean, set: StoreSet) => {
-    const now = new Date().toISOString()
-    const optimistic: Bookmark = {
-        id: externalId,
-        read_status: "plan_to_read",
-        score: undefined,
-        created_at: now,
-        updated_at: now,
-        manga: { ...manga, reading_progress: [] },
-    }
+    const optimistic = makeOptimisticBookmark(manga, "plan_to_read")
 
     set((s) => ({ bookmarks: [optimistic, ...s.bookmarks], activeBookmark: optimistic }))
 

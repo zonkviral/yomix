@@ -32,8 +32,7 @@ export const UserCollections = ({
 
     const { reorderCollections, removeCollection } = useBookmarksStore()
 
-    const [selectedCollection, setSelectedCollection] =
-        useState<Collection | null>(null)
+    const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null)
 
     const handleCollectionClick = (id: string) => {
         onFilterChange?.({
@@ -43,9 +42,7 @@ export const UserCollections = ({
     }
     return (
         <div className="mt-2 border-t border-neutral-800 pt-2">
-            <h3 className="text-lg font-bold text-neutral-200">
-                Мои коллекции
-            </h3>
+            <h3 className="text-lg font-bold text-neutral-200">Мои коллекции</h3>
 
             <SortableList
                 items={collections}
@@ -59,20 +56,10 @@ export const UserCollections = ({
                         <div className="relative flex">
                             <CollectionButton
                                 isActive={isActive}
-                                icon={
-                                    Icon && <Icon className={`w-4 ${color}`} />
-                                }
+                                icon={Icon && <Icon className={`w-4 ${color}`} />}
                                 label={col.name}
-                                count={
-                                    edit
-                                        ? undefined
-                                        : (col.manga_ids?.length ?? 0)
-                                }
-                                onClick={
-                                    edit
-                                        ? () => {}
-                                        : () => handleCollectionClick(col.id)
-                                }
+                                count={edit ? undefined : (col.external_ids?.length ?? 0)}
+                                onClick={edit ? () => {} : () => handleCollectionClick(col.id)}
                             />
                             {edit && (
                                 <div className="flex items-center gap-2">

@@ -1,4 +1,4 @@
-import { Bookmark, Collection } from "@/lib/supabase/type"
+import { Bookmark, Collection, Manga, ReadStatus } from "@/lib/supabase/type"
 
 export const findByExternalId = (bookmarks: Bookmark[], externalId: string) =>
     bookmarks?.find((b) => b.manga.external_id === externalId)
@@ -19,4 +19,19 @@ export const removeFromToggling = (set: Set<string>, id: string) => {
 }
 
 export const isInCollectionHandler = (collection: Collection, externalId: string) =>
-    collection.manga_ids?.includes(externalId) ?? false
+    collection.external_ids?.includes(externalId) ?? false
+
+export const makeOptimisticBookmark = (
+    manga: Manga,
+    status: ReadStatus = "plan_to_read",
+): Bookmark => {
+    const now = new Date().toISOString()
+    return {
+        id: manga.external_id,
+        read_status: status,
+        score: undefined,
+        created_at: now,
+        updated_at: now,
+        manga: { ...manga, reading_progress: [] },
+    }
+}

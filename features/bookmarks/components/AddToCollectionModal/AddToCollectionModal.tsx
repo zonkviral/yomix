@@ -107,7 +107,7 @@ export const AddToCollectionModal = ({ isOpen, close, bookmark }: AddtoCollectio
                                 )}
                                 <span className="flex-1 pl-2 text-base">{col.name}</span>
                                 <span className="ml-auto pr-1 pl-4 text-sm text-gray-400">
-                                    {col.manga_ids?.length ?? 0}
+                                    {col.external_ids?.length ?? 0}
                                 </span>
                             </label>
                         )
