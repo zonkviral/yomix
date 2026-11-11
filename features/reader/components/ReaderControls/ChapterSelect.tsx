@@ -13,7 +13,9 @@ export const ChapterSelect = () => {
     const { chapterList, currentChapterId, switchChapter } = useReaderConfig()
     const { chapterLoading } = useReaderPlayback()
     const { setSelectOpen } = useReaderUI()
+
     const current = chapterList.find((c) => c.id === currentChapterId)
+
     return (
         <Select.Root
             value={currentChapterId}
@@ -23,18 +25,16 @@ export const ChapterSelect = () => {
         >
             <Select.Trigger
                 className={cn(
-                    "flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm",
+                    "group/select flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm",
                     "text-white/50 transition-all duration-200 outline-none",
                     "hover:bg-secondary hover:text-white",
                     "disabled:cursor-default disabled:opacity-50",
                     "data-[state=open]:bg-secondary data-[state=open]:text-white",
                 )}
             >
-                <Select.Value>
-                    Глава {current?.attributes.chapter ?? "—"}
-                </Select.Value>
+                <Select.Value>Глава {current?.attributes.chapter ?? "—"}</Select.Value>
                 <Select.Icon>
-                    <ChevronDown className="w-3.5 text-white/40" />
+                    <ChevronDown className="w-3.5 text-white/40 transition group-data-[state=open]/select:rotate-180" />
                 </Select.Icon>
             </Select.Trigger>
 
@@ -67,9 +67,7 @@ export const ChapterSelect = () => {
                         >
                             <Select.ItemText>
                                 Глава {chapter.attributes.chapter}
-                                {chapter.attributes.title
-                                    ? ` — ${chapter.attributes.title}`
-                                    : ""}
+                                {chapter.attributes.title ? ` — ${chapter.attributes.title}` : ""}
                             </Select.ItemText>
                             <Select.ItemIndicator className="absolute right-2">
                                 <Check className="w-3.5 text-white/60" />
