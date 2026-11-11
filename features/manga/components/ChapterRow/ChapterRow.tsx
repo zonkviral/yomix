@@ -1,11 +1,17 @@
+import Link from "next/link"
+
+import { memo } from "react"
+
 import { ChapterReadIcon } from "@/components/ui/ChapterReadIcon/ChapterReadIcon"
+
 import { useBookmarkView } from "@/features/bookmarks/hooks/useBookmarkView"
+
 import { NormalizedChapter } from "@/lib/chapters/types"
+
 import { formatDate } from "@/utils/formatDate"
 import { isNewRelease } from "@/utils/isNewRelease"
+
 import { LoaderCircle } from "lucide-react"
-import Link from "next/link"
-import { memo } from "react"
 
 type ReadState = "current" | "read" | "unread"
 
