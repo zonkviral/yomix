@@ -77,6 +77,7 @@ export const MangaDetailView = ({
                 {activeTab === "chapters" && (
                     <TabChapters
                         mangaId={id}
+                        manga={manga}
                         availableSources={availableSources}
                         chapters={chapterSourceList}
                         activeSource={activeSource}

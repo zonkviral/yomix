@@ -1,117 +1,128 @@
-import { MangaOverview } from "../../_components/MangaOverview/MangaOverview"
+import { MangaDetailView } from "@/features/manga/components/MangaDetailView/MangaDetailView"
+import { addRussianFallback, buildTitleList, pickTitle } from "@/features/manga/service/titles"
 
 import { getCoverUrl } from "@/lib/MangaDex/getCoverUrl"
 import { getMangaById } from "@/lib/MangaDex/getMangaById"
 import { getMangaStatistics } from "@/lib/MangaDex/getMangaStatistics"
-import { getMangaChaptersList } from "@/lib/MangaDex/getMangaChaptersList"
 import { getArtist, getAuthor, getTags } from "@/lib/MangaDex/helpers"
 
-import { searchMangaByName } from "@/lib/Remanga/searchMangaByName"
-import { getMangaByName } from "@/lib/Remanga/getMangabyName"
+import { getChapterProvider } from "@/lib/chapters/registry"
+import { ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
+import {
+    getSourceLinks,
+    resolveSourceExternalId,
+    toAvailableSources,
+} from "@/lib/chapters/getAvailableSources"
 
+import { findManga } from "@/lib/shikimori/findManga"
+import { getBookmarkByExternalId } from "@/lib/supabase/queries/bookmark-by-external-id"
 import { createClient } from "@/lib/supabase/server"
 
-import { getTitle } from "@/utils/getTitle"
+import { getSystemLang } from "@/lib/i18n/getSystemLang"
+
 import { htmlTagsRemover } from "@/utils/htmlTagsRemover"
+import { getMangaChaptersList } from "@/lib/MangaDex/getMangaChaptersList"
 
-export const MangaPageInfo = async ({
-    params,
-}: {
+interface MangaDetailsPageProps {
     params: Promise<{ mangaId: string }>
-}) => {
+    searchParams: Promise<{ tab?: string; source?: ChapterSource }>
+}
+
+export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPageProps) => {
     const { mangaId } = await params
+    const { tab, source } = await searchParams
+    const systemLang = await getSystemLang()
     const supabase = await createClient()
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
 
-    const manga = await getMangaById(mangaId)
-
-    const titleEn = getTitle(
-        manga.attributes.title,
-        manga.attributes.altTitles,
-        "en",
-    )
-    const titleRu = getTitle(
-        manga.attributes.title,
-        manga.attributes.altTitles,
-        "ru",
-    )
-
-    const [
-        statistic,
-        chapterList,
-        {
-            data: { user },
-        },
-        mangaTitleResults,
-    ] = await Promise.all([
+    const [activeBookmark, mangaDex, statistic, chapterList] = await Promise.all([
+        user ? getBookmarkByExternalId(user.id, mangaId) : null,
+        getMangaById(mangaId),
         getMangaStatistics(mangaId),
         getMangaChaptersList(mangaId),
-        supabase.auth.getUser(),
-        searchMangaByName(titleEn?.[0] ?? ""),
     ])
 
-    const [mangaRu] = await Promise.all([
-        mangaTitleResults?.[0]
-            ? getMangaByName(mangaTitleResults[0].dir)
-            : Promise.resolve(null),
+    const coverUrl = getCoverUrl(mangaDex)
 
-        user
-            ? supabase
-                  .from("bookmarks")
-                  .select("id")
-                  .eq("user_id", user.id)
-                  .match({ "manga.manga_sources.external_id": mangaId })
-                  .single()
-            : Promise.resolve(false),
-    ])
-
-    const coverUrl = getCoverUrl(manga)
-    const description = htmlTagsRemover(
-        manga.attributes.description["ru"] ??
-            (mangaRu && mangaRu.description) ??
-            manga.attributes.description["en"],
+    const mainTitle = Object.values(mangaDex.attributes.title)[0]
+    const baseTitles = buildTitleList(mangaDex)
+    const shikimoriMetadata = await findManga(pickTitle(baseTitles, "en") ?? mainTitle).catch(
+        () => null,
     )
-    const fullTitle =
-        titleRu?.[0] ??
-        mangaRu?.rus_name ??
-        titleEn?.[0] ??
-        "Неизвестное название"
+    const titles = addRussianFallback(baseTitles, shikimoriMetadata?.russian)
+    const fullTitle = pickTitle(titles, systemLang) ?? mainTitle
+
+    const description = htmlTagsRemover(
+        mangaDex.attributes.description[systemLang] ??
+            (systemLang === "ru" ? shikimoriMetadata?.description : undefined) ??
+            mangaDex.attributes.description["en"] ??
+            "",
+    )
+    const activeBookmarkWithTitle = activeBookmark
+        ? { ...activeBookmark, manga: { ...activeBookmark.manga, title: fullTitle } }
+        : null
+
+    const links = tab === "chapters" ? getSourceLinks(shikimoriMetadata?.externalLinks ?? []) : []
+    const availableSources = toAvailableSources(links)
+    const activeSource: ChapterSource = links.some((l) => l.source === source)
+        ? source!
+        : "mangadex"
+
+    let chapterSourceList: NormalizedChapter[] = []
+    if (tab === "chapters") {
+        const link = links.find((l) => l.source === activeSource)
+        const externalId =
+            activeSource === "mangadex"
+                ? mangaId
+                : link
+                  ? await resolveSourceExternalId(link)
+                  : null
+
+        if (externalId) {
+            chapterSourceList = await getChapterProvider(activeSource).getChapterList(externalId, {
+                order: "desc",
+                translatedLanguage: systemLang === "ru" ? "ru" : "en",
+            })
+        }
+    }
 
     return (
-        <MangaOverview
+        <MangaDetailView
             id={mangaId}
-            title={fullTitle}
+            title={mainTitle}
+            altTitle={fullTitle}
             coverUrl={coverUrl}
             rating={statistic.rating.average}
             description={description}
+            chapterSourceList={chapterSourceList}
+            availableSources={availableSources}
+            activeTab={tab}
+            activeBookmark={activeBookmarkWithTitle}
+            activeSource={activeSource}
             manga={{
                 id: mangaId,
-                manga_sources: [
-                    {
-                        id: "",
-                        source: manga.source,
-                        external_id: mangaId,
-                        manga_id: mangaId,
-                    },
-                ],
-                author: getAuthor(manga),
+                external_id: mangaId,
                 title: fullTitle,
-                cover_url: getCoverUrl(manga, 256) ?? "",
+                titles,
+                author: getAuthor(mangaDex),
+                cover_url: getCoverUrl(mangaDex, 256) ?? "",
                 total_chapters: parseFloat(
-                    chapterList[chapterList.length - 1]?.attributes.chapter ||
-                        "0",
+                    chapterList[chapterList.length - 1]?.attributes.chapter || "0",
                 ),
                 reading_progress: [],
             }}
             info={{
-                author: getAuthor(manga),
-                artist: getArtist(manga),
-                status: manga.attributes.status,
-                year: manga.attributes.year,
-                tags: getTags(manga),
-                languages: manga.attributes.availableTranslatedLanguages,
+                author: getAuthor(mangaDex),
+                artist: getArtist(mangaDex),
+                status: mangaDex.attributes.status,
+                year: mangaDex.attributes.year,
+                tags: getTags(mangaDex),
+                languages: mangaDex.attributes.availableTranslatedLanguages,
             }}
         />
     )
 }
 
-export default MangaPageInfo
+export default MangaDetailsPage

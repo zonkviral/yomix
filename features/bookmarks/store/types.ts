@@ -29,7 +29,7 @@ export interface BookmarksStore {
     isBookmarked: (externalId: string) => boolean
     getByExternalId: (externalId: string) => Bookmark | undefined
     toggle: (externalId: string, manga: Manga) => Promise<void>
-    updateStatus: (externalId: string, status: ReadStatus) => Promise<void>
+    updateStatus: (externalId: string, status: ReadStatus, manga?: Manga) => Promise<void>
     remove: (externalId: string) => Promise<void>
     saveProgress: (
         externalId: string,
@@ -37,7 +37,9 @@ export interface BookmarksStore {
         chapterNumber: number,
         pageNumber: number,
         source: ChapterSource,
+        manga?: Manga,
     ) => Promise<void>
+    clearProgress: (externalId: string) => Promise<void>
     createCollection: (
         name: string,
         icon: string,
@@ -51,7 +53,11 @@ export interface BookmarksStore {
         color: string,
         isPublic: boolean,
     ) => Promise<{ error?: string }>
-    toggleCollection: (collectionId: string, externalId: string) => Promise<{ error?: string }>
+    toggleCollection: (
+        collectionId: string,
+        externalId: string,
+        manga?: Manga,
+    ) => Promise<{ error?: string }>
     removeCollection: (collectionId: string) => Promise<{ error?: string }>
     reorderCollections: (reordered: Collection[]) => Promise<void>
 }

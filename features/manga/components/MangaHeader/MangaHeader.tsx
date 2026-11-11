@@ -1,6 +1,5 @@
 "use client"
 import Image from "next/image"
-import Link from "next/link"
 
 import { cn } from "@/utils/cn"
 
@@ -12,7 +11,8 @@ import { FlagIcon } from "@/components/ui/FlagIcon/FlagIcon"
 import { Manga, MangaInfo } from "@/lib/supabase/type"
 import { tagTranslationMap } from "@/lib/MangaDex/mappings/tagTranslationMap"
 
-import { Languages, BookOpenText, Calendar1, Clock3, Play, Share2, Star, User } from "lucide-react"
+import { Languages, BookOpenText, Calendar1, Clock3, Share2, Star, User } from "lucide-react"
+import { ReadButton } from "../ReadButton/ReadButton"
 
 interface MangaHeaderProps {
     info: MangaInfo
@@ -36,7 +36,10 @@ export const MangaHeader = ({
     const mangaMetadata = [
         { icon: User, value: info.author },
         { icon: Clock3, value: info.status },
-        { icon: BookOpenText, value: "Chapter 321" },
+        {
+            icon: BookOpenText,
+            value: manga.total_chapters ? `глав: ${manga.total_chapters}` : "Неизвестно",
+        },
         { icon: Calendar1, value: info.year },
     ]
 
@@ -100,23 +103,7 @@ export const MangaHeader = ({
                     )}
                 />
                 <div className="mt-4 flex gap-2 text-xl">
-                    <Link
-                        href={`/manga/${id}/chapter/1`}
-                        className={cn(
-                            "flex flex-wrap items-center gap-3 rounded-xl",
-                            "bg-rose-900 px-4 py-2 text-center shadow-md shadow-rose-900/50 transition hover:bg-rose-800 hover:shadow-lg hover:shadow-rose-900/70",
-                        )}
-                    >
-                        <Play className="w-5 fill-amber-50" />
-                        {false ? (
-                            <span className="flex-1 text-wrap">"Читать c начала"</span>
-                        ) : (
-                            <div className="flex flex-col items-start">
-                                <span>Продолжить</span>
-                                <span className="text-sm text-amber-50/80">Глава 212</span>
-                            </div>
-                        )}
-                    </Link>
+                    <ReadButton mangaId={id} startChapterId="1" />
                     <BookmarkButton mangaId={id} manga={manga} />
                     <button
                         aria-label="Поделиться"

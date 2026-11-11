@@ -14,7 +14,7 @@ export const createRemoveSlice = (set: StoreSet, get: StoreGet) => ({
             continueReading: filterByExternalId(s.continueReading, externalId),
             collections: s.collections.map((c) => ({
                 ...c,
-                manga_ids: c.manga_ids?.filter((id) => id !== externalId),
+                external_ids: c.external_ids?.filter((id) => id !== externalId),
             })),
             activeBookmark:
                 s.activeBookmark?.manga.external_id === externalId ? null : s.activeBookmark,

@@ -79,6 +79,19 @@ export const updateLocalReadingProgress = (
     localStorage.setItem(KEY, JSON.stringify(updated))
 }
 
+export const clearLocalReadingProgress = (externalId: string) => {
+    const updated = getLocalBookmarks().map((b) =>
+        b.manga.external_id === externalId
+            ? {
+                  ...b,
+                  updated_at: new Date().toISOString(),
+                  manga: { ...b.manga, reading_progress: [] },
+              }
+            : b,
+    )
+    localStorage.setItem(KEY, JSON.stringify(updated))
+}
+
 export const updateLocalReadStatus = (externalId: string, status: string) => {
     const bookmarks = getLocalBookmarks()
     const updated = bookmarks.map((b) => {

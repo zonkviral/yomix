@@ -43,12 +43,7 @@ export interface ReManga {
     rus_name: string
     main_name: string
 }
-interface Page {
-    link: string
-    width: number
-    height: number
-    id: number
-}
+
 export interface RemangaResponse {
     content: ReManga
 }
@@ -56,7 +51,10 @@ export interface SearchResponse {
     content: SearchedManga[]
 }
 export interface Chapter {
-    chapter: number
     id: number
-    pages: Array<Page[]>
+    index: number
+    tome: number
+    chapter: string
+    name: string
+    upload_date: string
 }

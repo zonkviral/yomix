@@ -55,11 +55,7 @@ export interface Manga {
         createdAt: string
     }
     source: string
-    relationships: (
-        | MangaAuthorRelationship
-        | MangaCoverArt
-        | MangaRelationship
-    )[]
+    relationships: (MangaAuthorRelationship | MangaCoverArt | MangaRelationship)[]
 }
 
 export interface MangaTag {
@@ -86,7 +82,7 @@ export interface MangaListResponse {
 
 export interface Chapter {
     id: string
-    type: "chapter"
+    type: string
     attributes: {
         title: string | null
         volume: string | null

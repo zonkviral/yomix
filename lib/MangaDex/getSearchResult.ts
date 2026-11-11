@@ -6,7 +6,7 @@ import { MangaListResponse } from "./types"
 
 export const getSearchResult = async (title: string) => {
     const data = await apiFetchHandler<MangaListResponse>(
-        `${BASE_URL}/manga?title=${title}&limit=8&includes[]=cover_art&availableTranslatedLanguage[]=ru`,
+        `${BASE_URL}/manga?title=${title}&limit=8&includes[]=cover_art`,
     )
     return data.data
 }
