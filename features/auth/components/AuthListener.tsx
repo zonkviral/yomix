@@ -38,7 +38,12 @@ export const AuthListener = () => {
         const {
             data: { subscription },
         } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
-            if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+            if (event === "INITIAL_SESSION") {
+                if (session) useBookmarksStore.setState({ isGuest: false })
+                else useBookmarksStore.getState().init(true)
+                return
+            }
+            if (event === "SIGNED_IN") {
                 if (!session) {
                     useBookmarksStore.getState().init(true)
                     return
@@ -50,10 +55,10 @@ export const AuthListener = () => {
                 }, 0)
                 return
             }
-
             if (event === "SIGNED_OUT") {
                 useBookmarksStore.getState().init(true)
                 router.refresh()
+                return
             }
         })
 
