@@ -10,7 +10,6 @@ const MANGADEX_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export async function ensureManga(externalId: string): Promise<{ id: string } | { error: string }> {
     if (!MANGADEX_ID.test(externalId)) return { error: "Invalid manga id" }
 
-    // Already saved with titles? Done, no MangaDex call.
     const { data: existing } = await createServiceClient()
         .from("manga")
         .select("id, manga_titles(count)")

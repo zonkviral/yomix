@@ -1,6 +1,7 @@
 import { REMANGA_URL } from "./constants"
 
 import { apiFetchHandler } from "@/utils/apiFetchHandler"
+
 import { Chapter } from "./types"
 
 const OrderMapping: Record<"asc" | "desc", string> = {
@@ -15,7 +16,7 @@ interface ChapterResponse {
 export const getMangaChaptersList = async (
     id: string,
     page: number | undefined = 1,
-    limit: number | undefined = 40,
+    limit: number | undefined = 100,
     order: "asc" | "desc" | undefined = "desc",
 ): Promise<Chapter[]> => {
     const data = await apiFetchHandler<ChapterResponse>(

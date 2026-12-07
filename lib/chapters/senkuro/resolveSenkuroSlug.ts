@@ -6,6 +6,7 @@ export const resolveSenkuroSlug = async (
     const timeout = setTimeout(() => controller.abort(), timeoutMs)
     try {
         const res = await fetch(shortUrl, { redirect: "follow", signal: controller.signal })
+        console.log("resolveSenkuroSlug", res.url)
         return new URL(res.url).pathname.split("/").filter(Boolean).pop() ?? ""
     } catch {
         return ""

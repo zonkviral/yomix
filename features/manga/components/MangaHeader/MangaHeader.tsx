@@ -8,11 +8,12 @@ import { BookmarkButton } from "@/features/bookmarks/components/BookmarkButton/B
 import { List } from "@/components/ui/List/List"
 import { FlagIcon } from "@/components/ui/FlagIcon/FlagIcon"
 
+import { ReadButton } from "../ReadButton/ReadButton"
+
 import { Manga, MangaInfo } from "@/lib/supabase/type"
 import { tagTranslationMap } from "@/lib/MangaDex/mappings/tagTranslationMap"
 
 import { Languages, BookOpenText, Calendar1, Clock3, Share2, Star, User } from "lucide-react"
-import { ReadButton } from "../ReadButton/ReadButton"
 
 interface MangaHeaderProps {
     info: MangaInfo

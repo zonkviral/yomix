@@ -4,14 +4,19 @@ export interface NormalizedChapter {
     id: string
     number: string
     title: string | null
-    publishedAt: Date
+    publishedAt?: Date
     source: ChapterSource
+}
+
+export interface ChapterPage {
+    chapters: NormalizedChapter[]
+    nextCursor: string | null
 }
 
 export interface ChapterListOptions {
     limit?: number
     order?: "asc" | "desc"
-    page?: number
+    cursor?: string | null
     translatedLanguage?: "ru" | "en"
 }
 
@@ -21,5 +26,5 @@ export interface AvailableSource {
 
 export interface ChapterProvider {
     readonly source: ChapterSource
-    getChapterList(externalId: string, options?: ChapterListOptions): Promise<NormalizedChapter[]>
+    getChapterList(externalId: string, options?: ChapterListOptions): Promise<ChapterPage>
 }

@@ -1,4 +1,5 @@
 import { TitleInput } from "@/features/manga/service/titles"
+
 import { ChapterSource } from "../chapters/types"
 
 export type Profile = {
@@ -28,7 +29,7 @@ export interface Manga {
     cached_at?: string
     author?: string
     status?: string
-    total_chapters?: number
+    total_chapters?: number | null
     reading_progress: ReadingProgress[]
 }
 

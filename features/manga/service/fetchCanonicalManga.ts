@@ -20,10 +20,10 @@ export interface CanonicalManga {
     titles: TitleInput[]
 }
 
-export function toCanonical(
+export const toCanonical = (
     manga: MangaDexManga,
     extras: { totalChapters?: number | null; russianFallback?: string | null } = {},
-): CanonicalManga {
+): CanonicalManga => {
     const author = getAuthor(manga)
     return {
         externalId: manga.id,
@@ -50,7 +50,7 @@ export async function fetchCanonicalManga(externalId: string): Promise<Canonical
     const titles = buildTitleList(mangaDex)
     if (!titles.some((t) => t.lang === "ru")) {
         const term = pickTitle(titles, "en") ?? titles[0]?.title
-        russianFallback = (await findManga(term))?.russian ?? null // findManga never throws
+        russianFallback = (await findManga(term))?.russian ?? null
     }
 
     const last = aggregate ? getLastChapterNumber(aggregate) : 0

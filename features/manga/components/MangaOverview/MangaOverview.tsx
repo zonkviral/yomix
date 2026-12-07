@@ -12,14 +12,9 @@ interface MangaOverviewProps {
         label: string
         value: string | number | React.ReactNode[] | null
     }[]
-    // lastChapters?: any[]
 }
 
-export const MangaOverview = ({
-    description,
-    tableData,
-    // lastChapters,
-}: MangaOverviewProps) => {
+export const MangaOverview = ({ description, tableData }: MangaOverviewProps) => {
     return (
         <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr]">
             <div className="flex flex-col gap-3">

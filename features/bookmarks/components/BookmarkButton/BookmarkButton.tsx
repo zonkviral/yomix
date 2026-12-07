@@ -2,20 +2,20 @@
 
 import { useRef } from "react"
 
+import { Bookmark, Check, ChevronDown } from "lucide-react"
+
 import { useBookmark } from "../../hooks/useBookmark"
 import { useBookmarkView } from "../../hooks/useBookmarkView"
 
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
+import { menuItems } from "../../constants/menu"
 
 import { useBookmarksStore } from "../../store/bookmarks.store"
+
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 
 import { Manga } from "@/lib/supabase/type"
 
 import { cn } from "@/utils/cn"
-
-import { Bookmark, Check, ChevronDown } from "lucide-react"
-
-import { menuItems } from "../../constants/menu"
 
 const PARTICLE_COLORS = ["#fb7185", "#f43f5e", "#fda4af", "#fbbf24", "#fb923c"]
 const ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]

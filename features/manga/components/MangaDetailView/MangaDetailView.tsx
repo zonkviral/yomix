@@ -1,16 +1,17 @@
 "use client"
 
+import { useEffect } from "react"
+
+import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
+
 import { statusTranslationMap } from "@/lib/MangaDex/mappings/statusTranslationMap"
 import { MangaInfo, Manga, Bookmark } from "@/lib/supabase/type"
+import { AvailableSource, ChapterPage, ChapterSource } from "@/lib/chapters/types"
 
 import { TabNav } from "../TabNav/TabNav"
 import { MangaHeader } from "../MangaHeader/MangaHeader"
 import { MangaOverview } from "../MangaOverview/MangaOverview"
 import { TabChapters } from "../TabChapters/TabChapters"
-
-import { AvailableSource, NormalizedChapter } from "@/lib/chapters/types"
-import { useEffect } from "react"
-import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 
 interface MangaDetailViewProps {
     id: string
@@ -23,9 +24,10 @@ interface MangaDetailViewProps {
     isBookmarked?: boolean
     activeBookmark?: Bookmark | null
     activeTab?: string
-    activeSource: string
+    activeSource: ChapterSource
+    activeExternalId: string | null
     altTitle: string
-    chapterSourceList: NormalizedChapter[]
+    chapterSourceList: ChapterPage
     availableSources: AvailableSource[]
 }
 
@@ -41,6 +43,7 @@ export const MangaDetailView = ({
     activeBookmark,
     activeTab,
     activeSource,
+    activeExternalId,
     chapterSourceList,
     availableSources,
 }: MangaDetailViewProps) => {
@@ -79,7 +82,8 @@ export const MangaDetailView = ({
                         mangaId={id}
                         manga={manga}
                         availableSources={availableSources}
-                        chapters={chapterSourceList}
+                        activeExternalId={activeExternalId}
+                        initialPage={chapterSourceList}
                         activeSource={activeSource}
                     />
                 )}

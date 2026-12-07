@@ -10,6 +10,8 @@ export const FIND_MANGA_QUERY = gql`
             english
             japanese
             synonyms
+            chapters
+            volumes
             description
             descriptionHtml
             externalLinks {

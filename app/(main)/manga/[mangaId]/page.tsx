@@ -7,7 +7,7 @@ import { getMangaStatistics } from "@/lib/MangaDex/getMangaStatistics"
 import { getArtist, getAuthor, getTags } from "@/lib/MangaDex/helpers"
 
 import { getChapterProvider } from "@/lib/chapters/registry"
-import { ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
+import { ChapterPage, ChapterSource } from "@/lib/chapters/types"
 import {
     getSourceLinks,
     resolveSourceExternalId,
@@ -15,13 +15,13 @@ import {
 } from "@/lib/chapters/getAvailableSources"
 
 import { findManga } from "@/lib/shikimori/findManga"
+
 import { getBookmarkByExternalId } from "@/lib/supabase/queries/bookmark-by-external-id"
 import { createClient } from "@/lib/supabase/server"
 
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
 
 import { htmlTagsRemover } from "@/utils/htmlTagsRemover"
-import { getMangaChaptersList } from "@/lib/MangaDex/getMangaChaptersList"
 
 interface MangaDetailsPageProps {
     params: Promise<{ mangaId: string }>
@@ -37,11 +37,10 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
         data: { user },
     } = await supabase.auth.getUser()
 
-    const [activeBookmark, mangaDex, statistic, chapterList] = await Promise.all([
+    const [activeBookmark, mangaDex, statistic] = await Promise.all([
         user ? getBookmarkByExternalId(user.id, mangaId) : null,
         getMangaById(mangaId),
         getMangaStatistics(mangaId),
-        getMangaChaptersList(mangaId),
     ])
 
     const coverUrl = getCoverUrl(mangaDex)
@@ -70,24 +69,26 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
         ? source!
         : "mangadex"
 
-    let chapterSourceList: NormalizedChapter[] = []
+    let initialPage: ChapterPage = { chapters: [], nextCursor: null }
+    let activeExternalId: string | null = null
+
     if (tab === "chapters") {
         const link = links.find((l) => l.source === activeSource)
-        const externalId =
+        activeExternalId =
             activeSource === "mangadex"
                 ? mangaId
                 : link
                   ? await resolveSourceExternalId(link)
                   : null
 
-        if (externalId) {
-            chapterSourceList = await getChapterProvider(activeSource).getChapterList(externalId, {
+        if (activeExternalId) {
+            initialPage = await getChapterProvider(activeSource).getChapterList(activeExternalId, {
                 order: "desc",
-                translatedLanguage: systemLang === "ru" ? "ru" : "en",
+                limit: 100,
+                translatedLanguage: systemLang,
             })
         }
     }
-
     return (
         <MangaDetailView
             id={mangaId}
@@ -96,11 +97,12 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
             coverUrl={coverUrl}
             rating={statistic.rating.average}
             description={description}
-            chapterSourceList={chapterSourceList}
+            chapterSourceList={initialPage}
             availableSources={availableSources}
             activeTab={tab}
             activeBookmark={activeBookmarkWithTitle}
             activeSource={activeSource}
+            activeExternalId={activeExternalId}
             manga={{
                 id: mangaId,
                 external_id: mangaId,
@@ -108,9 +110,7 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
                 titles,
                 author: getAuthor(mangaDex),
                 cover_url: getCoverUrl(mangaDex, 256) ?? "",
-                total_chapters: parseFloat(
-                    chapterList[chapterList.length - 1]?.attributes.chapter || "0",
-                ),
+                total_chapters: shikimoriMetadata?.chapters ?? null,
                 reading_progress: [],
             }}
             info={{
