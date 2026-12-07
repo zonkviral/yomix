@@ -39,7 +39,7 @@ export const toCanonical = (
     }
 }
 
-export async function fetchCanonicalManga(externalId: string): Promise<CanonicalManga | null> {
+export const fetchCanonicalManga = async (externalId: string): Promise<CanonicalManga | null> => {
     const [mangaDex, aggregate] = await Promise.all([
         getMangaById(externalId, { throwOnNotFound: true }).catch(() => null),
         getMangaAggregate(externalId).catch(() => null),

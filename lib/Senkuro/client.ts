@@ -1,11 +1,11 @@
 const API = process.env.SENKURO_URL
 const HEADERS = { "content-type": "application/json", accept: "application/json" }
 
-export async function senkuroRequest<T>(
+export const senkuroRequest = async <T>(
     operationName: string,
     query: string,
     variables: Record<string, unknown>,
-): Promise<T> {
+): Promise<T> => {
     const res = await fetch(`${API}`, {
         method: "POST",
         headers: HEADERS,

@@ -1,4 +1,4 @@
-export function isNewRelease(dateString: string | Date, daysThreshold = 3): boolean {
+export const isNewRelease = (dateString: string | Date, daysThreshold = 3): boolean => {
     const date = new Date(dateString)
     const now = new Date()
     const diffInMs = now.getTime() - date.getTime()

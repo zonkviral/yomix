@@ -7,7 +7,9 @@ import { saveCanonicalManga } from "../service/saveCanonicalManga"
 
 const MANGADEX_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export async function ensureManga(externalId: string): Promise<{ id: string } | { error: string }> {
+export const ensureManga = async (
+    externalId: string,
+): Promise<{ id: string } | { error: string }> => {
     if (!MANGADEX_ID.test(externalId)) return { error: "Invalid manga id" }
 
     const { data: existing } = await createServiceClient()

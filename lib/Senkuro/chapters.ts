@@ -10,11 +10,11 @@ type ChaptersData = {
     }
 }
 
-export async function getChapters(
+export const getChapters = async (
     branchId: string,
     order: "ASC" | "DESC" = "DESC",
     after: string | null = null,
-): Promise<ChaptersData> {
+): Promise<ChaptersData> => {
     const data: ChaptersData = await senkuroRequest("fetchMangaChapters", CHAPTERS_QUERY, {
         branchId,
         after,

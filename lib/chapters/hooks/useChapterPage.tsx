@@ -24,7 +24,7 @@ interface Options {
     initial?: ChapterPage | null
 }
 
-export function useChapterPages({ source, externalId, order, initial }: Options) {
+export const useChapterPages = ({ source, externalId, order, initial }: Options) => {
     const [chapters, setChapters] = useState<NormalizedChapter[]>(initial?.chapters ?? [])
     const [hasMore, setHasMore] = useState(
         externalId !== null && (initial ? initial.nextCursor !== null : true),

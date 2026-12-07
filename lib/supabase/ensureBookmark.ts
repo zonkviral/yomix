@@ -4,7 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { ensureManga } from "@/features/manga/action/ensure-manga.action"
 
-export async function ensureBookmark(supabase: SupabaseClient, userId: string, externalId: string) {
+export const ensureBookmark = async (
+    supabase: SupabaseClient,
+    userId: string,
+    externalId: string,
+) => {
     const manga = await ensureManga(externalId)
     if ("error" in manga) return { error: manga.error }
 

@@ -16,10 +16,10 @@ const fuseOptions: IFuseOptions<ShikimoriCandidate> = {
 
 const AUTO_ACCEPT_SCORE = 0.2
 
-export function findBestMatch(
+export const findBestMatch = (
     candidates: ShikimoriCandidate[],
     searchTitle: string,
-): ShikimoriCandidate | null {
+): ShikimoriCandidate | null => {
     if (candidates.length === 0) return null
 
     const [best] = new Fuse(candidates, fuseOptions).search(searchTitle)

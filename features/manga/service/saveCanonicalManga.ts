@@ -5,9 +5,9 @@ import { createServiceClient } from "@/lib/supabase/service"
 import type { CanonicalManga } from "./fetchCanonicalManga"
 import { toTitleRows } from "./titles"
 
-export async function saveCanonicalManga(
+export const saveCanonicalManga = async (
     items: CanonicalManga[],
-): Promise<{ ids: Map<string, string> } | { error: string }> {
+): Promise<{ ids: Map<string, string> } | { error: string }> => {
     if (items.length === 0) return { ids: new Map() }
     const admin = createServiceClient()
 

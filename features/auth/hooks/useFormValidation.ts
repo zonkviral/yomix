@@ -21,7 +21,7 @@ export type PasswordRules = {
     hasNumber: boolean
 }
 
-export function getPasswordRules(password: string): PasswordRules {
+export const getPasswordRules = (password: string): PasswordRules => {
     return {
         minLength: password.length >= 6,
         hasUppercase: /[A-Z]/.test(password),
@@ -29,7 +29,7 @@ export function getPasswordRules(password: string): PasswordRules {
     }
 }
 
-function validateLogin(values: LoginValues): FormErrors<LoginValues> {
+const validateLogin = (values: LoginValues): FormErrors<LoginValues> => {
     const errors: FormErrors<LoginValues> = {}
 
     if (!values.email) {
@@ -47,7 +47,7 @@ function validateLogin(values: LoginValues): FormErrors<LoginValues> {
     return errors
 }
 
-function validateRegister(values: RegisterValues): FormErrors<RegisterValues> {
+const validateRegister = (values: RegisterValues): FormErrors<RegisterValues> => {
     const errors: FormErrors<RegisterValues> = {}
 
     if (!values.username) {
@@ -82,19 +82,15 @@ function validateRegister(values: RegisterValues): FormErrors<RegisterValues> {
     return errors
 }
 
-export function useFormValidation<T extends FormValues>(
+export const useFormValidation = <T extends FormValues>(
     initialValues: T,
     formType: "login" | "register",
-) {
+) => {
     const [values, setValues] = useState<T>(initialValues)
     const [errors, setErrors] = useState<FormErrors<T>>({})
-    const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>(
-        {},
-    )
+    const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({})
     const [serverError, setServerError] = useState<string | null>(null)
-    const [shakeCounters, setShakeCounters] = useState<Map<keyof T, number>>(
-        new Map(),
-    )
+    const [shakeCounters, setShakeCounters] = useState<Map<keyof T, number>>(new Map())
 
     const validate = useCallback(
         (vals: T): FormErrors<T> => {
@@ -125,10 +121,7 @@ export function useFormValidation<T extends FormValues>(
                 setErrors((prev) => ({ ...prev, [field]: newErrors[field] }))
             }
 
-            if (
-                field === ("password" as keyof T) &&
-                touched["confirmPassword" as keyof T]
-            ) {
+            if (field === ("password" as keyof T) && touched["confirmPassword" as keyof T]) {
                 const newErrors = validate(updated)
                 setErrors((prev) => ({
                     ...prev,
@@ -171,18 +164,11 @@ export function useFormValidation<T extends FormValues>(
         [values, validate, triggerShake],
     )
 
-    const isValid = useMemo(
-        () => Object.keys(validate(values)).length === 0,
-        [validate, values],
-    )
+    const isValid = useMemo(() => Object.keys(validate(values)).length === 0, [validate, values])
 
     const passwordRules = useMemo(
         () =>
-            getPasswordRules(
-                "password" in values
-                    ? (values as { password: string }).password
-                    : "",
-            ),
+            getPasswordRules("password" in values ? (values as { password: string }).password : ""),
         [values],
     )
 

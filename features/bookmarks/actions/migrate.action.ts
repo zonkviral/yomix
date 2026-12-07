@@ -43,7 +43,7 @@ const toIso = (value: unknown, now: Date): string => {
     return Number.isNaN(d.getTime()) || d > now ? now.toISOString() : d.toISOString()
 }
 
-function cleanBookmarks(input: LocalBookmark[]): CleanBookmark[] {
+const cleanBookmarks = (input: LocalBookmark[]): CleanBookmark[] => {
     const now = new Date()
     const seen = new Set<string>()
     const out: CleanBookmark[] = []

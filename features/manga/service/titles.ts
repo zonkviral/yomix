@@ -6,7 +6,7 @@ export interface TitleInput {
     is_original?: boolean
 }
 
-export function buildTitleList(manga: MangaDexManga): TitleInput[] {
+export const buildTitleList = (manga: MangaDexManga): TitleInput[] => {
     const originalLang = manga.attributes.originalLanguage
     const list: TitleInput[] = []
     const add = (lang: string, title: string) => {
@@ -20,12 +20,12 @@ export function buildTitleList(manga: MangaDexManga): TitleInput[] {
     return list
 }
 
-export function addRussianFallback(titles: TitleInput[], ru?: string | null): TitleInput[] {
+export const addRussianFallback = (titles: TitleInput[], ru?: string | null): TitleInput[] => {
     if (!ru || titles.some((t) => t.lang === "ru")) return titles
     return [...titles, { lang: "ru", title: ru }]
 }
 
-export function pickTitle(titles: TitleInput[], lang: string): string | null {
+export const pickTitle = (titles: TitleInput[], lang: string): string | null => {
     const found =
         titles.find((t) => t.lang === lang) ?? titles.find((t) => t.lang === "en") ?? titles[0]
     return found?.title ?? null
@@ -39,7 +39,7 @@ interface TitleRow {
     is_primary: boolean
 }
 
-export function toTitleRows(mangaId: string, titles: TitleInput[]): TitleRow[] {
+export const toTitleRows = (mangaId: string, titles: TitleInput[]): TitleRow[] => {
     const seenLang = new Set<string>()
     const seenPair = new Set<string>()
     const rows: TitleRow[] = []

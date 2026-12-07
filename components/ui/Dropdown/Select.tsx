@@ -31,7 +31,7 @@ interface SelectProps<T extends string = string> {
     side?: "top" | "bottom" | "left" | "right"
 }
 
-export function Select<T extends string = string>({
+export const Select = <T extends string = string>({
     value,
     onValueChange,
     options,
@@ -40,7 +40,7 @@ export function Select<T extends string = string>({
     onOpenChange,
     triggerClassName,
     side = "top",
-}: SelectProps<T>) {
+}: SelectProps<T>) => {
     const current = options.find((o) => o.value === value)
 
     return (
