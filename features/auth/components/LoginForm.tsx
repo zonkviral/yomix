@@ -1,11 +1,11 @@
 import { Lock, LockKeyhole, Mail, Square, SquareCheck } from "lucide-react"
 import { useState } from "react"
-import { AnimatedBorder } from "@/components/ui/AnimatedBorder/AnimatedBorder"
 import { Divider } from "@/components/ui/Divider/Divider"
 import { InputField } from "@/components/ui/InputField/InputField"
 import { ShakeWrapper } from "@/components/ui/ShakeWrapper/ShakeWrapper"
 import { useFormValidation } from "../hooks/useFormValidation"
 import { loginClient } from "../services/auth.service"
+import { AuthSubmitButton } from "./AuthSubmitButton"
 import { EmailIcon, PasswordToggle } from "./FormComponents"
 import { OAuthButtons } from "./OAuthButtons"
 
@@ -13,7 +13,6 @@ export const LoginForm = ({ onSwitchToRegister }: { onSwitchToRegister: () => vo
 	const [showPassword, setShowPassword] = useState(false)
 	const [rememberMe, setRememberMe] = useState(false)
 	const [loading, setLoading] = useState(false)
-
 	const {
 		values,
 		errors,
@@ -124,17 +123,11 @@ export const LoginForm = ({ onSwitchToRegister }: { onSwitchToRegister: () => vo
 						</button>
 					</div>
 
-					<AnimatedBorder
-						isAnimating={loading}
-						className="w-full overflow-hidden rounded-xl p-px"
-					>
-						<button
-							type="submit"
-							className="relative z-10 flex w-full items-center justify-center rounded-xl bg-rose-600/70 px-4 py-3 text-sm font-medium text-white hover:bg-rose-600/60"
-						>
-							Войти
-						</button>
-					</AnimatedBorder>
+					<AuthSubmitButton
+						isSubmitting={loading}
+						label="Войти"
+						loadingLabel="Входим..."
+					/>
 
 					<div className="text-center text-sm text-gray-500">
 						Нет аккаунта?{" "}

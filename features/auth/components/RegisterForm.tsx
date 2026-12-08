@@ -2,12 +2,11 @@ import { Lock, Mail, User, UserPlus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useReducer, useState } from "react"
 import { register } from "@/actions/validation.action"
-import { AnimatedBorder } from "@/components/ui/AnimatedBorder/AnimatedBorder"
 import { Divider } from "@/components/ui/Divider/Divider"
 import { InputField } from "@/components/ui/InputField/InputField"
 import { ShakeWrapper } from "@/components/ui/ShakeWrapper/ShakeWrapper"
-import { cn } from "@/utils/cn"
 import { useFormValidation } from "../hooks/useFormValidation"
+import { AuthSubmitButton } from "./AuthSubmitButton"
 import { EmailIcon, PasswordToggle } from "./FormComponents"
 import { OAuthButtons } from "./OAuthButtons"
 import { PasswordRulesIndicator } from "./PasswordRulesIndicator"
@@ -192,22 +191,11 @@ export const RegisterForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void 
 						<p className="pl-2 text-xs text-rose-500">{errors.confirmPassword}</p>
 					)}
 
-					<AnimatedBorder
-						isAnimating={isSubmitting}
-						className="w-full overflow-hidden rounded-xl p-px"
-					>
-						<button
-							type="submit"
-							disabled={isSubmitting}
-							className={cn(
-								"relative z-10 flex w-full items-center justify-center",
-								"rounded-xl bg-rose-600/70 px-4 py-3 text-sm font-medium text-white hover:bg-rose-600/60",
-								"disabled:bg-rose-600/20",
-							)}
-						>
-							Зарегистрироваться
-						</button>
-					</AnimatedBorder>
+					<AuthSubmitButton
+						isSubmitting={isSubmitting}
+						label="Зарегистрироваться"
+						loadingLabel="Регистрируем..."
+					/>
 
 					<div className="text-center text-sm text-gray-500">
 						Уже есть аккаунт?{" "}
