@@ -1,59 +1,54 @@
-import { SideSectionWrapper } from "../SideSectionWrapper/SideSectionWrapper"
-
-import { List } from "@/components/ui/List/List"
-
-import { formatRelativeDate } from "@/utils/formatRelativeDate"
-
-import { Bookmark } from "@/lib/supabase/type"
-
-import noCover from "@/assets/no_cover.webp"
-
 import Image from "next/image"
 import Link from "next/link"
+import noCover from "@/assets/no_cover.webp"
+import { List } from "@/components/ui/List/List"
+import type { Bookmark } from "@/lib/supabase/type"
+import { formatRelativeDate } from "@/utils/formatRelativeDate"
+import { SideSectionWrapper } from "../SideSectionWrapper/SideSectionWrapper"
 
 interface RecentlySectionProps {
-    bookmarks: Bookmark[]
+	bookmarks: Bookmark[]
 }
 const renderRecentlyItem = (bookmark: Bookmark) => {
-    const externalId = bookmark.manga.external_id
-    const totalChapters = bookmark.manga.total_chapters
-    return (
-        <Link href={`/manga/${externalId}`} className="flex gap-4 rounded p-1 hover:bg-neutral-800">
-            <div className="relative h-24 w-16 shrink-0">
-                <Image
-                    loading="lazy"
-                    src={bookmark.manga.cover_url || noCover}
-                    alt="manga cover"
-                    fill
-                    sizes="80px"
-                    className="rounded object-cover"
-                />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 text-gray-500">
-                <div className="flex flex-col">
-                    <h3 className="line-clamp-2 text-lg leading-5 text-white">
-                        {bookmark.manga.title}
-                    </h3>
-                    {totalChapters !== 0 && totalChapters && (
-                        <span className="mt-1 text-sm font-semibold">Глава {totalChapters}</span>
-                    )}
-                </div>
-                <span className="mb-0.5 text-sm text-gray-500">
-                    {formatRelativeDate(new Date(bookmark.created_at))}
-                </span>
-            </div>
-        </Link>
-    )
+	const externalId = bookmark.manga.external_id
+	const totalChapters = bookmark.manga.total_chapters
+	return (
+		<Link href={`/manga/${externalId}`} className="flex gap-4 rounded p-1 hover:bg-neutral-800">
+			<div className="relative h-24 w-16 shrink-0">
+				<Image
+					loading="lazy"
+					src={bookmark.manga.cover_url || noCover}
+					alt="manga cover"
+					fill
+					sizes="80px"
+					className="rounded object-cover"
+				/>
+			</div>
+			<div className="flex min-w-0 flex-1 flex-col justify-between gap-1 text-gray-500">
+				<div className="flex flex-col">
+					<h3 className="line-clamp-2 text-lg leading-5 text-white">
+						{bookmark.manga.title}
+					</h3>
+					{totalChapters !== 0 && totalChapters && (
+						<span className="mt-1 text-sm font-semibold">Глава {totalChapters}</span>
+					)}
+				</div>
+				<span className="mb-0.5 text-sm text-gray-500">
+					{formatRelativeDate(new Date(bookmark.created_at))}
+				</span>
+			</div>
+		</Link>
+	)
 }
 
 export const RecentlySection = ({ bookmarks }: RecentlySectionProps) => {
-    return (
-        <SideSectionWrapper title="Недавно добавленные">
-            <List
-                className="mt-4 flex flex-col gap-2"
-                items={bookmarks}
-                renderItem={renderRecentlyItem}
-            />
-        </SideSectionWrapper>
-    )
+	return (
+		<SideSectionWrapper title="Недавно добавленные">
+			<List
+				className="mt-4 flex flex-col gap-2"
+				items={bookmarks}
+				renderItem={renderRecentlyItem}
+			/>
+		</SideSectionWrapper>
+	)
 }

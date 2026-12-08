@@ -2,12 +2,12 @@
 
 import { ErrorView } from "@/components/ui/ErrorView/ErrorView"
 
-export default function Error({
-    error,
-    reset,
+export default function ErrorBoundary({
+	error,
+	reset,
 }: {
-    error: Error & { digest?: string }
-    reset: () => void
+	error: Error & { digest?: string }
+	reset: () => void
 }) {
-    return <ErrorView error={error} reset={reset} />
+	return <ErrorView error={error} reset={reset} />
 }

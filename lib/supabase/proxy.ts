@@ -1,33 +1,37 @@
-import { NextResponse } from "next/server"
-import type { NextRequest } from "next/server"
-
 import { createServerClient } from "@supabase/ssr"
+import type { NextRequest } from "next/server"
+import { NextResponse } from "next/server"
 
 export const updateSession = async (request: NextRequest) => {
-    let supabaseResponse = NextResponse.next({ request })
+	let supabaseResponse = NextResponse.next({ request })
 
-    const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-        {
-            cookies: {
-                getAll() {
-                    return request.cookies.getAll()
-                },
-                setAll(cookiesToSet) {
-                    cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+	const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+	const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-                    supabaseResponse = NextResponse.next({ request })
+	if (!supabaseUrl || !supabasePublishableKey) {
+		throw new Error("Missing Supabase environment variables")
+	}
 
-                    cookiesToSet.forEach(({ name, value, options }) =>
-                        supabaseResponse.cookies.set(name, value, options),
-                    )
-                },
-            },
-        },
-    )
+	const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+		cookies: {
+			getAll() {
+				return request.cookies.getAll()
+			},
+			setAll(cookiesToSet) {
+				cookiesToSet.forEach(({ name, value }) => {
+					request.cookies.set(name, value)
+				})
 
-    await supabase.auth.getClaims()
+				supabaseResponse = NextResponse.next({ request })
 
-    return supabaseResponse
+				cookiesToSet.forEach(({ name, value, options }) => {
+					supabaseResponse.cookies.set(name, value, options)
+				})
+			},
+		},
+	})
+
+	await supabase.auth.getClaims()
+
+	return supabaseResponse
 }

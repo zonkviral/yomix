@@ -1,9 +1,9 @@
 @utility gradient-text {
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
 }
 
 @utility bg-app {
-    background: var(--color-background);
+	background: var(--color-background);
 }

@@ -1,65 +1,65 @@
 @layer base {
-    body {
-        @apply bg-neutral-950 text-neutral-200 antialiased selection:bg-rose-500/30 selection:text-white;
-        margin: 0;
-        color: var(--color-text);
-        font-family: var(--font-inter);
-        background-image: url("@/assets/background.webp");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
+	body {
+		@apply bg-neutral-950 text-neutral-200 antialiased selection:bg-rose-500/30 selection:text-white;
+		margin: 0;
+		color: var(--color-text);
+		font-family: var(--font-inter);
+		background-image: url("@/assets/background.webp");
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
 
-        background-attachment: scroll;
-        @media (min-width: 1024px) {
-            background-attachment: fixed;
-        }
-    }
+		background-attachment: scroll;
+		@media (min-width: 1024px) {
+			background-attachment: fixed;
+		}
+	}
 
-    h1 {
-        @apply text-2xl leading-tight font-bold tracking-tight text-white;
-        @apply sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl;
-    }
+	h1 {
+		@apply text-2xl leading-tight font-bold tracking-tight text-white;
+		@apply sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl;
+	}
 
-    h2 {
-        @apply text-xl leading-snug font-bold tracking-tight text-white;
-        @apply md:text-2xl lg:text-3xl;
-    }
+	h2 {
+		@apply text-xl leading-snug font-bold tracking-tight text-white;
+		@apply md:text-2xl lg:text-3xl;
+	}
 
-    h3 {
-        @apply text-base leading-normal font-semibold text-white;
-        @apply md:text-lg lg:text-xl;
-    }
+	h3 {
+		@apply text-base leading-normal font-semibold text-white;
+		@apply md:text-lg lg:text-xl;
+	}
 
-    h4 {
-        @apply text-xs font-bold tracking-wider text-white/40 uppercase;
-        @apply md:text-sm;
-    }
+	h4 {
+		@apply text-xs font-bold tracking-wider text-white/40 uppercase;
+		@apply md:text-sm;
+	}
 
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        font-family: var(--font-nunito);
-    }
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-nunito);
+	}
 
-    p {
-        @apply text-xs leading-relaxed text-neutral-400;
-        @apply sm:text-sm md:text-base;
-    }
+	p {
+		@apply text-xs leading-relaxed text-neutral-400;
+		@apply sm:text-sm md:text-base;
+	}
 
-    button {
-        @apply cursor-pointer bg-transparent p-0 outline-hidden transition-all duration-200;
-        font: inherit;
-    }
+	button {
+		@apply cursor-pointer bg-transparent p-0 outline-hidden transition-all duration-200;
+		font: inherit;
+	}
 
-    input[type="search"] {
-        &::-webkit-search-cancel-button {
-            visibility: hidden;
-        }
-        &:focus,
-        &:focus-visible {
-            outline: none;
-        }
-    }
+	input[type="search"] {
+		&::-webkit-search-cancel-button {
+			visibility: hidden;
+		}
+		&:focus,
+		&:focus-visible {
+			outline: none;
+		}
+	}
 }

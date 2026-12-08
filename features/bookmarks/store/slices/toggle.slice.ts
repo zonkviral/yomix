@@ -1,87 +1,84 @@
+import type { Bookmark, Manga } from "@/lib/supabase/type"
 import { addBookmark } from "../../actions/add-bookmark.action"
 import { removeBookmark } from "../../actions/remove-bookmark.action"
-
 import { addLocalBookmark, removeLocalBookmark } from "../../services/local-storage"
-
 import {
-    filterByExternalId,
-    addToToggling,
-    removeFromToggling,
-    makeOptimisticBookmark,
+	addToToggling,
+	filterByExternalId,
+	makeOptimisticBookmark,
+	removeFromToggling,
 } from "../helpers"
-
-import { Manga, Bookmark } from "@/lib/supabase/type"
-import { StoreSet, StoreGet } from "../types"
+import type { StoreGet, StoreSet } from "../types"
 
 export const createToggleSlice = (set: StoreSet, get: StoreGet) => ({
-    toggle: async (externalId: string, manga: Manga) => {
-        const { toggling, isGuest } = get()
-        if (toggling.has(externalId)) return
+	toggle: async (externalId: string, manga: Manga) => {
+		const { toggling, isGuest } = get()
+		if (toggling.has(externalId)) return
 
-        set((s) => ({ toggling: addToToggling(s.toggling, externalId) }))
+		set((s) => ({ toggling: addToToggling(s.toggling, externalId) }))
 
-        const previous = { bookmarks: get().bookmarks, activeBookmark: get().activeBookmark }
-        const wasBookmarked = get().isBookmarked(externalId)
-        try {
-            if (wasBookmarked) await handleRemove(externalId, isGuest, set)
-            else await handleAdd(externalId, manga, isGuest, set)
-            get().mutateBookmarks?.()
-        } catch (err) {
-            console.error("toggle failed:", err)
-            set(previous)
-        } finally {
-            set((s) => ({ toggling: removeFromToggling(s.toggling, externalId) }))
-        }
-    },
+		const previous = { bookmarks: get().bookmarks, activeBookmark: get().activeBookmark }
+		const wasBookmarked = get().isBookmarked(externalId)
+		try {
+			if (wasBookmarked) await handleRemove(externalId, isGuest, set)
+			else await handleAdd(externalId, manga, isGuest, set)
+			get().mutateBookmarks?.()
+		} catch (err) {
+			console.error("toggle failed:", err)
+			set(previous)
+		} finally {
+			set((s) => ({ toggling: removeFromToggling(s.toggling, externalId) }))
+		}
+	},
 })
 
 const handleRemove = async (externalId: string, isGuest: boolean, set: StoreSet) => {
-    set((s) => ({
-        bookmarks: filterByExternalId(s.bookmarks, externalId),
-        activeBookmark:
-            s.activeBookmark?.manga.external_id === externalId ? null : s.activeBookmark,
-        collections: s.collections.map((c) => ({
-            ...c,
-            external_ids: c.external_ids?.filter((id) => id !== externalId),
-        })),
-    }))
+	set((s) => ({
+		bookmarks: filterByExternalId(s.bookmarks, externalId),
+		activeBookmark:
+			s.activeBookmark?.manga.external_id === externalId ? null : s.activeBookmark,
+		collections: s.collections.map((c) => ({
+			...c,
+			external_ids: c.external_ids?.filter((id) => id !== externalId),
+		})),
+	}))
 
-    if (isGuest) {
-        removeLocalBookmark(externalId)
-        return
-    }
+	if (isGuest) {
+		removeLocalBookmark(externalId)
+		return
+	}
 
-    const result = await removeBookmark(externalId)
-    if ("error" in result) throw new Error(result.error)
+	const result = await removeBookmark(externalId)
+	if ("error" in result) throw new Error(result.error)
 }
 
 const handleAdd = async (externalId: string, manga: Manga, isGuest: boolean, set: StoreSet) => {
-    const optimistic = makeOptimisticBookmark(manga, "plan_to_read")
+	const optimistic = makeOptimisticBookmark(manga, "plan_to_read")
 
-    set((s) => ({ bookmarks: [optimistic, ...s.bookmarks], activeBookmark: optimistic }))
+	set((s) => ({ bookmarks: [optimistic, ...s.bookmarks], activeBookmark: optimistic }))
 
-    if (isGuest) {
-        addLocalBookmark(manga)
-        return
-    }
+	if (isGuest) {
+		addLocalBookmark(manga)
+		return
+	}
 
-    const result = await addBookmark(externalId)
-    if ("error" in result) {
-        if (result.error === "Already bookmarked") return
-        throw new Error(result.error)
-    }
+	const result = await addBookmark(externalId)
+	if ("error" in result) {
+		if (result.error === "Already bookmarked") return
+		throw new Error(result.error)
+	}
 
-    // Replace the placeholder ids with the real ones from the database.
-    const saved = result.data as unknown as { id: string; manga: { id: string } } | null
-    if (!saved) return
+	// Replace the placeholder ids with the real ones from the database.
+	const saved = result.data as unknown as { id: string; manga: { id: string } } | null
+	if (!saved) return
 
-    const withRealIds = (b: Bookmark): Bookmark =>
-        b.manga.external_id === externalId
-            ? { ...b, id: saved.id, manga: { ...b.manga, id: saved.manga.id } }
-            : b
+	const withRealIds = (b: Bookmark): Bookmark =>
+		b.manga.external_id === externalId
+			? { ...b, id: saved.id, manga: { ...b.manga, id: saved.manga.id } }
+			: b
 
-    set((s) => ({
-        bookmarks: s.bookmarks.map(withRealIds),
-        activeBookmark: s.activeBookmark ? withRealIds(s.activeBookmark) : null,
-    }))
+	set((s) => ({
+		bookmarks: s.bookmarks.map(withRealIds),
+		activeBookmark: s.activeBookmark ? withRealIds(s.activeBookmark) : null,
+	}))
 }

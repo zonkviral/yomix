@@ -1,13 +1,12 @@
+import { apiFetchHandler } from "@/utils/apiFetchHandler"
 import { REMANGA_URL } from "./constants"
 
-import { apiFetchHandler } from "@/utils/apiFetchHandler"
-
-import { Chapter } from "./types"
+import type { Chapter } from "./types"
 
 interface ChapterResponse {
-    content: Chapter
+	content: Chapter
 }
 export const getMangaChapters = async (id: string): Promise<Chapter> => {
-    const data = await apiFetchHandler<ChapterResponse>(`${REMANGA_URL}/api/titles/chapters/${id}/`)
-    return data.content
+	const data = await apiFetchHandler<ChapterResponse>(`${REMANGA_URL}/api/titles/chapters/${id}/`)
+	return data.content
 }
