@@ -1,4 +1,4 @@
-import { tagTranslationMap } from "@/lib/MangaDex/mappings/tagTranslationMap"
+import { tagTranslationMap } from "@/lib/mangadex/mappings/tagTranslationMap"
 
 import { cn } from "@/utils/cn"
 

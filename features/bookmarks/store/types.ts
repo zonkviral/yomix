@@ -1,4 +1,5 @@
 import type { ChapterSource } from "@/lib/chapters/types"
+
 import type { Bookmark, Collection, Manga, ReadStatus } from "@/lib/supabase/type"
 
 export interface BookmarksStore {

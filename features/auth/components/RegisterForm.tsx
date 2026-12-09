@@ -1,10 +1,15 @@
 import { Lock, Mail, User, UserPlus } from "lucide-react"
+
 import { useRouter } from "next/navigation"
+
 import { useReducer, useState } from "react"
-import { register } from "@/actions/validation.action"
+
 import { Divider } from "@/components/ui/Divider/Divider"
 import { InputField } from "@/components/ui/InputField/InputField"
 import { ShakeWrapper } from "@/components/ui/ShakeWrapper/ShakeWrapper"
+
+import { register } from "@/features/auth/actions/register.action"
+
 import { useFormValidation } from "../hooks/useFormValidation"
 import { AuthSubmitButton } from "./AuthSubmitButton"
 import { EmailIcon, PasswordToggle } from "./FormComponents"

@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache"
 
-import { ensureManga } from "@/features/manga/action/ensure-manga.action"
+import { ensureManga } from "@/features/manga/services/ensure-manga.action"
 
 import { createClient } from "@/lib/supabase/server"
 

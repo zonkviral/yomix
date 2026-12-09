@@ -1,9 +1,11 @@
 import Image from "next/image"
 
 import { Highlight } from "@/components/ui/Highlight/Highlight"
-import type { SearchResult } from "@/features/search/actions"
-import { contentRating, status } from "@/lib/MangaDex/constants"
-import { statusTranslationMap } from "@/lib/MangaDex/mappings/statusTranslationMap"
+
+import type { SearchResult } from "@/features/search/actions/search-results.action"
+
+import { contentRating, status } from "@/lib/mangadex/constants"
+import { statusTranslationMap } from "@/lib/mangadex/mappings/statusTranslationMap"
 
 interface SearchCardProps {
 	result: SearchResult

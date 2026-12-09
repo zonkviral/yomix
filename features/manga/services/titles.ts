@@ -1,10 +1,6 @@
-import type { Manga as MangaDexManga } from "@/lib/MangaDex/types"
+import type { Manga as MangaDexManga } from "@/lib/mangadex/types"
 
-export interface TitleInput {
-	lang: string
-	title: string
-	is_original?: boolean
-}
+import type { TitleInput } from "@/lib/supabase/type"
 
 export const buildTitleList = (manga: MangaDexManga): TitleInput[] => {
 	const originalLang = manga.attributes.originalLanguage

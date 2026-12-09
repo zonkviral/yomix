@@ -1,10 +1,12 @@
 import { unstable_cache } from "next/cache"
-import { getChapters } from "@/lib/Senkuro/chapters"
-import { senkuroRequest } from "@/lib/Senkuro/client"
-import { MANGA_QUERY } from "@/lib/Senkuro/queries"
 
-import type { SenkuroChapter } from "@/lib/Senkuro/types"
+import { getChapters } from "@/lib/senkuro/chapters"
+import { senkuroRequest } from "@/lib/senkuro/client"
+import { MANGA_QUERY } from "@/lib/senkuro/queries"
+import type { SenkuroChapter } from "@/lib/senkuro/types"
+
 import type { ChapterProvider, NormalizedChapter } from "../types"
+
 import { parseCreatedAt } from "../utils/parseCreatedAt"
 
 const getBranchId = unstable_cache(

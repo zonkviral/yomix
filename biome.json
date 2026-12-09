@@ -22,6 +22,9 @@
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
+			"complexity": {
+				"useLiteralKeys": "warn"
+			},
 			"nursery": {
 				"useTailwindSortedClasses": "error"
 			}
@@ -64,9 +67,56 @@
 	},
 	"overrides": [
 		{
-			"includes": ["features/reader/**"],
+			"includes": ["lib/**", "utils/**"],
 			"linter": {
-				"enabled": false
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["@/features/**", "@/app/**"],
+										"message": "lib and utils must not import from features or app."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"strictCase": false,
+								"filenameCases": ["kebab-case", "camelCase"]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"**/*Provider.ts",
+				"components/**/*.tsx",
+				"features/**/components/**/*.tsx"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": { "strictCase": false, "filenameCases": ["PascalCase"] }
+						}
+					}
+				}
 			}
 		}
 	]

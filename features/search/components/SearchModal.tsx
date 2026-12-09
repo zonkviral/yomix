@@ -1,15 +1,15 @@
 "use client"
 
 import { Delete, Search, X } from "lucide-react"
+
 import { useCallback, useEffect, useState, useTransition } from "react"
+
 import { AnimatedBorder } from "@/components/ui/AnimatedBorder/AnimatedBorder"
+
 import { useDebounce } from "@/hooks/useDebounce"
-import { getSearchResultAction, type SearchResult } from "../search/actions"
-import {
-	addRecentSearch,
-	getRecentSearches,
-	removeRecentSearch,
-} from "../search/utils/recentSearches"
+
+import { getSearchResultAction, type SearchResult } from "../actions/search-results.action"
+import { addRecentSearch, getRecentSearches, removeRecentSearch } from "../utils/recentSearches"
 import { RecentSearches } from "./RecentSearches"
 import { ResultList } from "./ResultList"
 

@@ -1,6 +1,6 @@
 "use server"
 
-import { getMangaChapter } from "@/lib/MangaDex/getMangaChapter"
+import { getMangaChapter } from "@/lib/mangadex/getMangaChapter"
 
 export const getChapterPages = async (chapterId: string) => {
 	const chapter = await getMangaChapter(chapterId)

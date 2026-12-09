@@ -1,10 +1,15 @@
 import { Star, Users } from "lucide-react"
+
 import Image from "next/image"
+
 import type { EnrichedManga } from "@/actions/getMangaList.action"
+
 import { NoDragLink } from "@/components/ui/NoDragLink/NoDragLink"
-import { contentRating, status } from "@/lib/MangaDex/constants"
-import { statusTranslationMap } from "@/lib/MangaDex/mappings/statusTranslationMap"
-import { tagTranslationMap } from "@/lib/MangaDex/mappings/tagTranslationMap"
+
+import { contentRating, status } from "@/lib/mangadex/constants"
+import { statusTranslationMap } from "@/lib/mangadex/mappings/statusTranslationMap"
+import { tagTranslationMap } from "@/lib/mangadex/mappings/tagTranslationMap"
+
 import { formatNumber } from "@/utils/formatNumber"
 import { htmlTagsRemover } from "@/utils/htmlTagsRemover"
 

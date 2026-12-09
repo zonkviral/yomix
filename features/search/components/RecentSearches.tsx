@@ -1,5 +1,7 @@
 import { Clock, Trash2 } from "lucide-react"
+
 import { memo, useCallback } from "react"
+
 import { List } from "@/components/ui/List/List"
 
 interface RecentSearchesProps {

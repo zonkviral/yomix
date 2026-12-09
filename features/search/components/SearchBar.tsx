@@ -1,9 +1,11 @@
 "use client"
 
 import { Search } from "lucide-react"
+
 import { Modal } from "@/components/ui/Modal/Modal"
 
 import { useModal } from "@/hooks/useModal"
+
 import { SearchModal } from "./SearchModal"
 
 export const SearchBar = () => {

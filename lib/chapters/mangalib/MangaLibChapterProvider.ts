@@ -1,6 +1,8 @@
-import { getMangaChaptersList } from "@/lib/MangaLib/getMangaChaptersList"
-import { getMangaLibSlugUrl } from "@/lib/MangaLib/getMangaLibSlugUrl"
+import { getMangaChaptersList } from "@/lib/mangalib/getMangaChaptersList"
+import { getMangaLibSlugUrl } from "@/lib/mangalib/getMangaLibSlugUrl"
+
 import type { ChapterProvider } from "../types"
+
 import { parseCreatedAt } from "../utils/parseCreatedAt"
 
 export const MangaLibChapterProvider: ChapterProvider = {

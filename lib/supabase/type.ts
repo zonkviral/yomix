@@ -1,4 +1,8 @@
-import type { TitleInput } from "@/features/manga/service/titles"
+export interface TitleInput {
+	lang: string
+	title: string
+	is_original?: boolean
+}
 
 import type { ChapterSource } from "../chapters/types"
 

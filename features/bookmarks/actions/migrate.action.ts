@@ -2,10 +2,13 @@
 
 import { updateTag } from "next/cache"
 
-import { toCanonical } from "@/features/manga/service/fetchCanonicalManga"
-import { saveCanonicalManga } from "@/features/manga/service/saveCanonicalManga"
+import { toCanonical } from "@/features/manga/services/fetchCanonicalManga"
+import { saveCanonicalManga } from "@/features/manga/services/saveCanonicalManga"
+
 import type { ChapterSource } from "@/lib/chapters/types"
-import { getMangaBatch } from "@/lib/MangaDex/getMangaBatch"
+
+import { getMangaBatch } from "@/lib/mangadex/getMangaBatch"
+
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
 import type { ReadStatus } from "@/lib/supabase/type"

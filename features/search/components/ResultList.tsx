@@ -1,6 +1,8 @@
 import { useCallback } from "react"
+
 import { List } from "@/components/ui/List/List"
-import type { SearchResult } from "@/features/search/actions"
+
+import type { SearchResult } from "@/features/search/actions/search-results.action"
 
 import { SearchCard } from "./SearchCard"
 import { SkeletonSearchCard } from "./SkeletonSearchCard"

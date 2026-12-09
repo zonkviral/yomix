@@ -2,7 +2,7 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import { ensureManga } from "@/features/manga/action/ensure-manga.action"
+import { ensureManga } from "@/features/manga/services/ensure-manga.action"
 
 export const ensureBookmark = async (
 	supabase: SupabaseClient,

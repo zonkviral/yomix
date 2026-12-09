@@ -1,9 +1,10 @@
 import { CarouselCard } from "@/components/ui/CarouselCard/CarouselCard"
 import { CarouselWrapper } from "@/components/ui/CarouselWrapper/CarouselWrapper"
 import { List } from "@/components/ui/List/List"
-import { getCoverUrl } from "@/lib/MangaDex/getCoverUrl"
-import { getPopularManga } from "@/lib/MangaDex/getPopularManga"
-import type { Manga } from "@/lib/MangaDex/types"
+
+import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
+import { getPopularManga } from "@/lib/mangadex/getPopularManga"
+import type { Manga } from "@/lib/mangadex/types"
 
 import { getTitleFromAlt } from "@/utils/getTitleFromAlt"
 

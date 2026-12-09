@@ -2,8 +2,8 @@ import "server-only"
 
 import { createServiceClient } from "@/lib/supabase/service"
 
-import { fetchCanonicalManga } from "../service/fetchCanonicalManga"
-import { saveCanonicalManga } from "../service/saveCanonicalManga"
+import { fetchCanonicalManga } from "./fetchCanonicalManga"
+import { saveCanonicalManga } from "./saveCanonicalManga"
 
 const MANGADEX_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

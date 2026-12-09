@@ -1,8 +1,10 @@
 "use server"
 
 import { updateTag } from "next/cache"
+
+import { ensureBookmark } from "@/features/bookmarks/services/ensureBookmark"
+
 import { READ_STATUSES } from "@/lib/supabase/constants"
-import { ensureBookmark } from "@/lib/supabase/ensureBookmark"
 import { createClient } from "@/lib/supabase/server"
 
 import type { ReadStatus } from "@/lib/supabase/type"

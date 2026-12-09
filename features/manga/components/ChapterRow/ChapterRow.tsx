@@ -21,6 +21,7 @@ export const ChapterRow = memo(function ChapterRow({
 	onMark: (chapter: NormalizedChapter, isCurrent: boolean) => void
 	ready: boolean
 }) {
+	console.log("ChapterRow rendered", chapter.id, state, ready)
 	return (
 		<div className="flex items-center gap-1 rounded px-2 transition hover:bg-rose-900/20">
 			{ready ? (

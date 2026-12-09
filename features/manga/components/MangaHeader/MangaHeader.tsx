@@ -1,15 +1,21 @@
 "use client"
 
 import { BookOpenText, Calendar1, Clock3, Languages, Share2, Star, User } from "lucide-react"
+
 import Image from "next/image"
+
 import { FlagIcon } from "@/components/ui/FlagIcon/FlagIcon"
 
 import { List } from "@/components/ui/List/List"
+
 import { BookmarkButton } from "@/features/bookmarks/components/BookmarkButton/BookmarkButton"
-import { tagTranslationMap } from "@/lib/MangaDex/mappings/tagTranslationMap"
+
+import { tagTranslationMap } from "@/lib/mangadex/mappings/tagTranslationMap"
 
 import type { Manga, MangaInfo } from "@/lib/supabase/type"
+
 import { cn } from "@/utils/cn"
+
 import { ReadButton } from "../ReadButton/ReadButton"
 
 interface MangaHeaderProps {

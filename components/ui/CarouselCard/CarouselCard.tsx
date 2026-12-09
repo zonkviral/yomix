@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
-import { contentRating as contentRatingMap } from "@/lib/MangaDex/constants"
+import { contentRating as contentRatingMap } from "@/lib/mangadex/constants"
 
 type ContentRatingKey = keyof typeof contentRatingMap
 

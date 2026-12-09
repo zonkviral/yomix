@@ -1,8 +1,10 @@
 "use server"
 
 import { updateTag } from "next/cache"
+
+import { ensureBookmark } from "@/features/bookmarks/services/ensureBookmark"
+
 import { UUID_RE } from "@/lib/supabase/constants"
-import { ensureBookmark } from "@/lib/supabase/ensureBookmark"
 import { resolveMangaId } from "@/lib/supabase/resolveMangaId"
 import { createClient } from "@/lib/supabase/server"
 

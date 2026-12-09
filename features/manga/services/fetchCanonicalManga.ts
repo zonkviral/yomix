@@ -1,14 +1,16 @@
 import "server-only"
 
-import { getCoverUrl } from "@/lib/MangaDex/getCoverUrl"
-import { getLastChapterNumber, getMangaAggregate } from "@/lib/MangaDex/getMangaAggregate"
-import { getMangaById } from "@/lib/MangaDex/getMangaById"
-import { getAuthor } from "@/lib/MangaDex/helpers"
-import type { Manga as MangaDexManga } from "@/lib/MangaDex/types"
+import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
+import { getLastChapterNumber, getMangaAggregate } from "@/lib/mangadex/getMangaAggregate"
+import { getMangaById } from "@/lib/mangadex/getMangaById"
+import { getAuthor } from "@/lib/mangadex/helpers"
+import type { Manga as MangaDexManga } from "@/lib/mangadex/types"
 
 import { findManga } from "@/lib/shikimori/findManga"
 
-import { addRussianFallback, buildTitleList, pickTitle, type TitleInput } from "./titles"
+import type { TitleInput } from "@/lib/supabase/type"
+
+import { addRussianFallback, buildTitleList, pickTitle } from "./titles"
 
 export interface CanonicalManga {
 	externalId: string

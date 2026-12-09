@@ -1,11 +1,11 @@
 import { unstable_cache } from "next/cache"
 
-import { getCoverUrl } from "@/lib/MangaDex/getCoverUrl"
-import { getMangaStatisticsBatch } from "@/lib/MangaDex/getMangaStatisticsBatch"
-import type { Manga } from "@/lib/MangaDex/types"
-import { getMangaByName } from "@/lib/Remanga/getMangabyName"
-import { searchMangaByName } from "@/lib/Remanga/searchMangaByName"
-import type { ReManga } from "@/lib/Remanga/types"
+import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
+import { getMangaStatisticsBatch } from "@/lib/mangadex/getMangaStatisticsBatch"
+import type { Manga } from "@/lib/mangadex/types"
+import { getMangaByName } from "@/lib/remanga/getMangabyName"
+import { searchMangaByName } from "@/lib/remanga/searchMangaByName"
+import type { ReManga } from "@/lib/remanga/types"
 
 import { getTitle } from "@/utils/getTitle"
 import { htmlTagsRemover } from "@/utils/htmlTagsRemover"

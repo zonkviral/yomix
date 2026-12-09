@@ -1,9 +1,12 @@
 import { unstable_cache } from "next/cache"
 
-import { getMangaByName } from "@/lib/Remanga/getMangabyName"
-import { getMangaChaptersList } from "@/lib/Remanga/getMangaChaptersList"
+import { getMangaByName } from "@/lib/remanga/getMangabyName"
+import { getMangaChaptersList } from "@/lib/remanga/getMangaChaptersList"
+
 import type { ChapterProvider } from "../types"
+
 import { parseCreatedAt } from "../utils/parseCreatedAt"
+
 import { toRemangaSlug } from "./slug"
 
 const getBranch = unstable_cache(

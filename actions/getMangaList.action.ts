@@ -1,7 +1,7 @@
 "use server"
 
 import { unstable_cache } from "next/cache"
-import { getMangaList } from "@/lib/MangaDex/getMangaList"
+import { getMangaList } from "@/lib/mangadex/getMangaList"
 import { fetchEnrichedManga } from "@/utils/enrichManga"
 
 export type { EnrichedManga } from "@/utils/enrichManga"

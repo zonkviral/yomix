@@ -1,4 +1,5 @@
-import { getMangaChaptersList } from "@/lib/MangaDex/getMangaChaptersList"
+import { getMangaChaptersList } from "@/lib/mangadex/getMangaChaptersList"
+
 import { InvalidCursorError } from "../errors"
 import type { ChapterProvider } from "../types"
 import { parseCreatedAt } from "../utils/parseCreatedAt"

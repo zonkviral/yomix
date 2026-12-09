@@ -1,6 +1,6 @@
 "use server"
 
-import { getSearchResult } from "@/lib/MangaDex/getSearchResult"
+import { getSearchResult } from "@/lib/mangadex/getSearchResult"
 
 import { fetchLightManga, type MangaWithTitle } from "@/utils/enrichManga"
 

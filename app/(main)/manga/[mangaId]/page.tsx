@@ -1,5 +1,6 @@
 import { MangaDetailView } from "@/features/manga/components/MangaDetailView/MangaDetailView"
-import { addRussianFallback, buildTitleList, pickTitle } from "@/features/manga/service/titles"
+import { addRussianFallback, buildTitleList, pickTitle } from "@/features/manga/services/titles"
+
 import {
 	getSourceLinks,
 	resolveSourceExternalId,
@@ -7,12 +8,16 @@ import {
 } from "@/lib/chapters/getAvailableSources"
 import { getChapterProvider } from "@/lib/chapters/registry"
 import type { ChapterPage, ChapterSource } from "@/lib/chapters/types"
+
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
-import { getCoverUrl } from "@/lib/MangaDex/getCoverUrl"
-import { getMangaById } from "@/lib/MangaDex/getMangaById"
-import { getMangaStatistics } from "@/lib/MangaDex/getMangaStatistics"
-import { getArtist, getAuthor, getTags } from "@/lib/MangaDex/helpers"
+
+import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
+import { getMangaById } from "@/lib/mangadex/getMangaById"
+import { getMangaStatistics } from "@/lib/mangadex/getMangaStatistics"
+import { getArtist, getAuthor, getTags } from "@/lib/mangadex/helpers"
+
 import { findManga } from "@/lib/shikimori/findManga"
+
 import { getBookmarkByExternalId } from "@/lib/supabase/queries/bookmark-by-external-id"
 import { createClient } from "@/lib/supabase/server"
 

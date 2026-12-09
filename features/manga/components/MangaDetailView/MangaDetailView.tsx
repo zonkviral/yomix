@@ -3,9 +3,13 @@
 import { useEffect } from "react"
 
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
+
 import type { AvailableSource, ChapterPage, ChapterSource } from "@/lib/chapters/types"
-import { statusTranslationMap } from "@/lib/MangaDex/mappings/statusTranslationMap"
+
+import { statusTranslationMap } from "@/lib/mangadex/mappings/statusTranslationMap"
+
 import type { Bookmark, Manga, MangaInfo } from "@/lib/supabase/type"
+
 import { MangaHeader } from "../MangaHeader/MangaHeader"
 import { MangaOverview } from "../MangaOverview/MangaOverview"
 import { TabChapters } from "../TabChapters/TabChapters"

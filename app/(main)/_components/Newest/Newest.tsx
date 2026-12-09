@@ -1,7 +1,7 @@
 import { List } from "@/components/ui/List/List"
 import { MangaCard } from "@/components/ui/MangaCard/MangaCard"
 
-import { getNewestManga } from "@/lib/MangaDex/getNewestManga"
+import { getNewestManga } from "@/lib/mangadex/getNewestManga"
 
 import { fetchEnrichedManga } from "@/utils/enrichManga"
 

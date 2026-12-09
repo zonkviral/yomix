@@ -1,10 +1,14 @@
 import type { User } from "@supabase/supabase-js"
+
 import Image from "next/image"
 import Link from "next/link"
+
 import { UserMenu } from "@/components/layout/UserMenu/UserMenu"
+
 import { Auth } from "@/features/auth/components/Auth"
 import { LanguageToggle } from "@/features/i18n/components/LanguageToggle"
-import { SearchBar } from "@/features/search/SearchBar"
+import { SearchBar } from "@/features/search/components/SearchBar"
+
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
 import type { Profile } from "@/lib/supabase/type"
 

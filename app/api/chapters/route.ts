@@ -1,9 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server"
 
-class InvalidCursorError extends Error {}
-
+import { InvalidCursorError } from "@/lib/chapters/errors"
 import { getChapterProvider } from "@/lib/chapters/registry"
 import type { ChapterSource } from "@/lib/chapters/types"
+
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
 
 const SOURCES: readonly string[] = ["mangadex", "remanga", "mangalib", "senkuro"]
