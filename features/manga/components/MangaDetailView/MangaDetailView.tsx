@@ -4,7 +4,7 @@ import { useEffect } from "react"
 
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 
-import type { AvailableSource, ChapterPage, ChapterSource } from "@/lib/chapters/types"
+import type { AvailableSource, ChapterListPage, ChapterSource } from "@/lib/chapters/types"
 
 import { statusTranslationMap } from "@/lib/mangadex/mappings/statusTranslationMap"
 
@@ -29,7 +29,7 @@ interface MangaDetailViewProps {
 	activeSource: ChapterSource
 	activeExternalId: string | null
 	altTitle: string
-	chapterSourceList: ChapterPage
+	chapterSourceList: ChapterListPage
 	availableSources: AvailableSource[]
 }
 

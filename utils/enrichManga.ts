@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache"
 import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
 import { getMangaStatisticsBatch } from "@/lib/mangadex/getMangaStatisticsBatch"
 import type { Manga } from "@/lib/mangadex/types"
-import { getMangaByName } from "@/lib/remanga/getMangabyName"
+import { getMangaByName } from "@/lib/remanga/getMangaByName"
 import { searchMangaByName } from "@/lib/remanga/searchMangaByName"
 import type { ReManga } from "@/lib/remanga/types"
 

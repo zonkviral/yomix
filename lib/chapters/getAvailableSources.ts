@@ -33,3 +33,19 @@ export const toAvailableSources = (links: SourceLink[]): AvailableSource[] => [
 ]
 
 export const resolveSourceExternalId = (link: SourceLink) => parseExternalId(link.source, link.url)
+
+export const resolveMangaSource = async (
+	mangaId: string,
+	requested: ChapterSource,
+	externalLinks: ShikimoriCandidate["externalLinks"],
+) => {
+	const links = getSourceLinks(externalLinks)
+	const availableSources = toAvailableSources(links)
+	const source = availableSources.some((s) => s.source === requested) ? requested : "mangadex"
+
+	if (source === "mangadex") return { source, externalId: mangaId, availableSources }
+
+	const link = links.find((l) => l.source === source)
+	const externalId = link ? await resolveSourceExternalId(link) : null
+	return { source, externalId: externalId || null, availableSources }
+}

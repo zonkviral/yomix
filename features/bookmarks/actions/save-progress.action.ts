@@ -4,9 +4,8 @@ import { updateTag } from "next/cache"
 
 import { ensureBookmark } from "@/features/bookmarks/services/ensureBookmark"
 
-import type { ChapterSource } from "@/lib/chapters/types"
+import { CHAPTER_SOURCES, type ChapterSource } from "@/lib/chapters/types"
 
-import { CHAPTER_SOURCES } from "@/lib/supabase/constants"
 import { resolveMangaId } from "@/lib/supabase/resolveMangaId"
 import { createClient } from "@/lib/supabase/server"
 

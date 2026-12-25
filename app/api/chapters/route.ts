@@ -1,42 +1,53 @@
+import { unstable_rethrow } from "next/navigation"
 import { type NextRequest, NextResponse } from "next/server"
 
+import { getManga } from "@/features/manga/services/get-manga"
+
 import { InvalidCursorError } from "@/lib/chapters/errors"
+import { resolveMangaSource } from "@/lib/chapters/getAvailableSources"
 import { getChapterProvider } from "@/lib/chapters/registry"
-import type { ChapterSource } from "@/lib/chapters/types"
-
+import { parseSource } from "@/lib/chapters/utils/parseSource"
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
+import { isMangaDexId } from "@/lib/mangadex/helpers"
 
-const SOURCES: readonly string[] = ["mangadex", "remanga", "mangalib", "senkuro"]
 const CURSOR = /^[A-Za-z0-9_-]{1,200}$/
 
-const bad = (error: string) => NextResponse.json({ error }, { status: 400 })
+const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
 
 export async function GET(req: NextRequest) {
-	const p = req.nextUrl.searchParams
-	const source = p.get("source")
-	const id = p.get("id")
-	const cursor = p.get("cursor")
-	const order = p.get("order") === "asc" ? "asc" : "desc"
+	const params = req.nextUrl.searchParams
+	const mangaId = params.get("mangaId")
+	const requested = params.get("source")
+	const cursor = params.get("cursor")
+	const order = params.get("order") === "asc" ? "asc" : "desc"
 
-	if (!source || !SOURCES.includes(source)) return bad("bad source")
-	if (!id || id.length > 200) return bad("bad id")
-	if (cursor !== null && !CURSOR.test(cursor)) return bad("bad cursor")
+	if (!mangaId || !isMangaDexId(mangaId)) return fail("bad mangaId")
+	const source = requested ? parseSource(requested) : null
+	if (!source || source !== requested) return fail("bad source")
+	if (cursor !== null && !CURSOR.test(cursor)) return fail("bad cursor")
 
 	// TODO: Upstash rate limit (key by IP)
-	// TODO: check (source, id) against manga_sources so this can't be used as an open proxy
 
 	try {
-		const translatedLanguage = await getSystemLang()
+		const lang = await getSystemLang()
+		const links =
+			source === "mangadex"
+				? []
+				: ((await getManga(mangaId, lang)).shikimori?.externalLinks ?? [])
+		const resolved = await resolveMangaSource(mangaId, source, links)
+		if (resolved.source !== source || !resolved.externalId)
+			return fail("source unavailable", 404)
 
-		const page = await getChapterProvider(source as ChapterSource).getChapterList(id, {
+		const page = await getChapterProvider(source).getChapterList(resolved.externalId, {
 			cursor,
 			order,
-			translatedLanguage,
+			translatedLanguage: lang,
 		})
 		return NextResponse.json(page)
 	} catch (e) {
-		if (e instanceof InvalidCursorError) return bad("bad cursor")
-		console.error("chapters route:", source, id, e)
-		return NextResponse.json({ error: "upstream failed" }, { status: 502 })
+		unstable_rethrow(e)
+		if (e instanceof InvalidCursorError) return fail("bad cursor")
+		console.error("chapters route:", source, mangaId, e)
+		return fail("upstream failed", 502)
 	}
 }

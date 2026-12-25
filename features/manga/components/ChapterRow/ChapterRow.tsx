@@ -1,8 +1,13 @@
 import { LoaderCircle } from "lucide-react"
+
 import Link from "next/link"
+
 import { memo } from "react"
+
 import { ChapterReadIcon } from "@/components/ui/ChapterReadIcon/ChapterReadIcon"
+
 import type { NormalizedChapter } from "@/lib/chapters/types"
+
 import { formatDate } from "@/utils/formatDate"
 import { isNewRelease } from "@/utils/isNewRelease"
 
@@ -21,7 +26,6 @@ export const ChapterRow = memo(function ChapterRow({
 	onMark: (chapter: NormalizedChapter, isCurrent: boolean) => void
 	ready: boolean
 }) {
-	console.log("ChapterRow rendered", chapter.id, state, ready)
 	return (
 		<div className="flex items-center gap-1 rounded px-2 transition hover:bg-rose-900/20">
 			{ready ? (

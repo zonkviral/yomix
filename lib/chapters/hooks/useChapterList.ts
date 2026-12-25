@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import type { ChapterPage, ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
+import type { ChapterListPage, ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
 
 type WirePage = {
 	chapters: (Omit<NormalizedChapter, "publishedAt"> & { publishedAt?: string })[]
 	nextCursor: string | null
 }
 
-const revive = (page: WirePage): ChapterPage => ({
+const revive = (page: WirePage): ChapterListPage => ({
 	nextCursor: page.nextCursor,
 	chapters: page.chapters.map((c) => ({
 		...c,
@@ -18,20 +18,21 @@ const revive = (page: WirePage): ChapterPage => ({
 })
 
 interface Options {
+	mangaId: string
 	source: ChapterSource
-	externalId: string | null
 	order: "asc" | "desc"
-	initial?: ChapterPage | null
+	enabled: boolean
+	initial?: ChapterListPage | null
 }
 
-export const useChapterPages = ({ source, externalId, order, initial }: Options) => {
+export const useChapterList = ({ mangaId, source, order, enabled, initial }: Options) => {
 	const [chapters, setChapters] = useState<NormalizedChapter[]>(initial?.chapters ?? [])
 	const [hasMore, setHasMore] = useState(
-		externalId !== null && (initial ? initial.nextCursor !== null : true),
+		enabled && (initial ? initial.nextCursor !== null : true),
 	)
+
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState<string | null>(null)
-	const [_pages, setPages] = useState(initial ? 1 : 0)
 
 	const cursorRef = useRef<string | null>(initial?.nextCursor ?? null)
 	const busyRef = useRef(false)
@@ -39,7 +40,7 @@ export const useChapterPages = ({ source, externalId, order, initial }: Options)
 	const sentinelRef = useRef<HTMLDivElement | null>(null)
 
 	const loadMore = useCallback(async () => {
-		if (!externalId || busyRef.current) return
+		if (!enabled || busyRef.current) return
 		busyRef.current = true
 		setLoading(true)
 		setError(null)
@@ -48,10 +49,10 @@ export const useChapterPages = ({ source, externalId, order, initial }: Options)
 		abortRef.current = controller
 
 		try {
-			const qs = new URLSearchParams({ source, id: externalId, order })
-			if (cursorRef.current) qs.set("cursor", cursorRef.current)
+			const query = new URLSearchParams({ mangaId, source, order })
+			if (cursorRef.current) query.set("cursor", cursorRef.current)
 
-			const res = await fetch(`/api/chapters?${qs}`, { signal: controller.signal })
+			const res = await fetch(`/api/chapters?${query}`, { signal: controller.signal })
 			if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
 			const page = revive(await res.json())
@@ -62,7 +63,6 @@ export const useChapterPages = ({ source, externalId, order, initial }: Options)
 				for (const c of page.chapters) byId.set(c.id, c)
 				return [...byId.values()]
 			})
-			setPages((n) => n + 1)
 		} catch (e) {
 			if (e instanceof DOMException && e.name === "AbortError") return
 			setError(e instanceof Error ? e.message : "failed")
@@ -72,7 +72,7 @@ export const useChapterPages = ({ source, externalId, order, initial }: Options)
 				setLoading(false)
 			}
 		}
-	}, [source, externalId, order])
+	}, [source, mangaId, enabled, order])
 
 	useEffect(() => {
 		if (!initial) void loadMore()

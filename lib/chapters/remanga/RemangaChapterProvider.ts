@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache"
 
-import { getMangaByName } from "@/lib/remanga/getMangabyName"
+import { getMangaByName } from "@/lib/remanga/getMangaByName"
 import { getMangaChaptersList } from "@/lib/remanga/getMangaChaptersList"
 
 import type { ChapterProvider } from "../types"
@@ -43,6 +43,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 			chapters: chapters.map((chapter) => ({
 				id: chapter.id.toString(),
 				number: chapter.chapter,
+                volume: chapter.tome,
 				title: chapter.name,
 				publishedAt: parseCreatedAt(chapter.upload_date),
 				source: "remanga",
@@ -50,4 +51,5 @@ export const RemangaChapterProvider: ChapterProvider = {
 			nextCursor: nextCursor,
 		}
 	},
+    async getChapterPages(externalId, chapterId) {
 }

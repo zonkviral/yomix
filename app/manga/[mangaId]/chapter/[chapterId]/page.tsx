@@ -1,56 +1,50 @@
+import { notFound } from "next/navigation"
+
+import { getManga } from "@/features/manga/services/get-manga"
 import { MangaReader } from "@/features/reader/components/MangaReader"
 
-import { getMangaById } from "@/lib/mangadex/getMangaById"
-import { getMangaChapter } from "@/lib/mangadex/getMangaChapter"
-import { getMangaChaptersList } from "@/lib/mangadex/getMangaChaptersList"
+import { getChapterProvider } from "@/lib/chapters/registry"
+import { parseSource } from "@/lib/chapters/utils/parseSource"
 
-import { getTitle } from "@/utils/getTitle"
+import { getSystemLang } from "@/lib/i18n/getSystemLang"
 
-const ChapterPage = async ({
-	params,
-	searchParams,
-}: {
+interface Props {
 	params: Promise<{ mangaId: string; chapterId: string }>
-	searchParams: Promise<{ page?: string }>
-}) => {
+	searchParams: Promise<{ page?: string; source?: string; ext?: string }>
+}
+
+export const generateMetadata = async ({ params }: Props) => {
+	const { mangaId } = await params
+	const { title } = await getManga(mangaId, await getSystemLang())
+	return { title }
+}
+
+const ChapterPage = async ({ params, searchParams }: Props) => {
 	const { mangaId, chapterId } = await params
-	const { page } = await searchParams
+	const { page, source } = await searchParams
 
-	const initialPage = page ? parseInt(page, 10) - 1 : 0
+	const activeSource = parseSource(source)
 
-	const [manga, chapterList] = await Promise.all([
-		getMangaById(mangaId),
-		getMangaChaptersList(mangaId),
-	])
+	const id = decodeURIComponent(chapterId)
 
-	const mangaChapter = await getMangaChapter(chapterId !== "1" ? chapterId : chapterList[0].id)
-	const mangaTitle =
-		getTitle(manga.attributes.title, manga.attributes.altTitles, "ru")?.[0] ??
-		getTitle(manga.attributes.title, manga.attributes.altTitles, "en")?.[0] ??
-		Object.values(manga.attributes.title)[0]
+	const { title, shikimori } = await getManga(mangaId, "ru")
+	// const externalId = await getSourceExternalId(
+	// 	mangaId,
+	// 	activeSource,
+	// 	shikimori?.externalLinks ?? [],
+	// )
+	// if (!externalId) notFound()
+	// const chapter = await getChapterProvider(activeSource).getChapterPages(externalId, id)
 
-	const initialPages = mangaChapter.chapter.data.map(
-		(file: string) =>
-			`/api/mangadex-image?url=${encodeURIComponent(
-				`${mangaChapter.baseUrl}/data/${mangaChapter.chapter.hash}/${file}`,
-			)}`,
-	)
-
-	const initialPagesThumbs = mangaChapter.chapter.dataSaver.map(
-		(file: string) =>
-			`/api/mangadex-image?url=${encodeURIComponent(
-				`${mangaChapter.baseUrl}/data-saver/${mangaChapter.chapter.hash}/${file}`,
-			)}`,
-	)
 	return (
 		<MangaReader
-			mangaTitle={mangaTitle}
+			mangaTitle={title}
+			chapterList={[]}
 			mangaId={mangaId}
-			initialChapterId={chapterId !== "1" ? chapterId : chapterList[0].id}
-			initialPage={initialPage}
-			initialPages={initialPages}
-			initialPagesThumbs={initialPagesThumbs}
-			chapterList={chapterList}
+			initialChapterId={id}
+			initialPage={Math.max(0, (Number(page) || 1) - 1)}
+			initialPages={[]}
+			initialPagesThumbs={[]}
 		/>
 	)
 }

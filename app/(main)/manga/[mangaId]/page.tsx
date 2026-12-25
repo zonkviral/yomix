@@ -1,22 +1,15 @@
 import { MangaDetailView } from "@/features/manga/components/MangaDetailView/MangaDetailView"
-import { addRussianFallback, buildTitleList, pickTitle } from "@/features/manga/services/titles"
+import { getCachedStatistics, getManga } from "@/features/manga/services/get-manga"
 
-import {
-	getSourceLinks,
-	resolveSourceExternalId,
-	toAvailableSources,
-} from "@/lib/chapters/getAvailableSources"
+import { resolveMangaSource, toAvailableSources } from "@/lib/chapters/getAvailableSources"
 import { getChapterProvider } from "@/lib/chapters/registry"
-import type { ChapterPage, ChapterSource } from "@/lib/chapters/types"
+import type { ChapterListPage, ChapterSource } from "@/lib/chapters/types"
+import { parseSource } from "@/lib/chapters/utils/parseSource"
 
 import { getSystemLang } from "@/lib/i18n/getSystemLang"
 
 import { getCoverUrl } from "@/lib/mangadex/getCoverUrl"
-import { getMangaById } from "@/lib/mangadex/getMangaById"
-import { getMangaStatistics } from "@/lib/mangadex/getMangaStatistics"
 import { getArtist, getAuthor, getTags } from "@/lib/mangadex/helpers"
-
-import { findManga } from "@/lib/shikimori/findManga"
 
 import { getBookmarkByExternalId } from "@/lib/supabase/queries/bookmark-by-external-id"
 import { createClient } from "@/lib/supabase/server"
@@ -37,25 +30,21 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
 		data: { user },
 	} = await supabase.auth.getUser()
 
-	const [activeBookmark, mangaDex, statistic] = await Promise.all([
+	const [
+		activeBookmark,
+		{ mangaDex, shikimori, mainTitle, titles, title: fullTitle },
+		statistic,
+	] = await Promise.all([
 		user ? getBookmarkByExternalId(user.id, mangaId) : null,
-		getMangaById(mangaId),
-		getMangaStatistics(mangaId),
+		getManga(mangaId, systemLang),
+		getCachedStatistics(mangaId),
 	])
 
 	const coverUrl = getCoverUrl(mangaDex)
 
-	const mainTitle = Object.values(mangaDex.attributes.title)[0]
-	const baseTitles = buildTitleList(mangaDex)
-	const shikimoriMetadata = await findManga(pickTitle(baseTitles, "en") ?? mainTitle).catch(
-		() => null,
-	)
-	const titles = addRussianFallback(baseTitles, shikimoriMetadata?.russian)
-	const fullTitle = pickTitle(titles, systemLang) ?? mainTitle
-
 	const description = htmlTagsRemover(
 		mangaDex.attributes.description[systemLang] ??
-			(systemLang === "ru" ? shikimoriMetadata?.description : undefined) ??
+			(systemLang === "ru" ? shikimori?.description : undefined) ??
 			mangaDex.attributes.description.en ??
 			"",
 	)
@@ -63,24 +52,20 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
 		? { ...activeBookmark, manga: { ...activeBookmark.manga, title: fullTitle } }
 		: null
 
-	const links = tab === "chapters" ? getSourceLinks(shikimoriMetadata?.externalLinks ?? []) : []
-	const availableSources = toAvailableSources(links)
-
-	const selectedLink =
-		typeof source === "string" ? links.find((link) => link.source === source) : undefined
-	const activeSource: ChapterSource = selectedLink?.source ?? "mangadex"
-
-	let initialPage: ChapterPage = { chapters: [], nextCursor: null }
+	let activeSource: ChapterSource = "mangadex"
 	let activeExternalId: string | null = null
+	let availableSources = toAvailableSources([])
+	let initialPage: ChapterListPage = { chapters: [], nextCursor: null }
 
 	if (tab === "chapters") {
-		const link = links.find((l) => l.source === activeSource)
-		activeExternalId =
-			activeSource === "mangadex"
-				? mangaId
-				: link
-					? await resolveSourceExternalId(link)
-					: null
+		const resolved = await resolveMangaSource(
+			mangaId,
+			parseSource(source),
+			shikimori?.externalLinks ?? [],
+		)
+		activeSource = resolved.source
+		activeExternalId = resolved.externalId
+		availableSources = resolved.availableSources
 
 		if (activeExternalId) {
 			initialPage = await getChapterProvider(activeSource).getChapterList(activeExternalId, {
@@ -111,7 +96,7 @@ export const MangaDetailsPage = async ({ params, searchParams }: MangaDetailsPag
 				titles,
 				author: getAuthor(mangaDex),
 				cover_url: getCoverUrl(mangaDex, 256) ?? "",
-				total_chapters: shikimoriMetadata?.chapters ?? null,
+				total_chapters: shikimori?.chapters ?? null,
 				reading_progress: [],
 			}}
 			info={{

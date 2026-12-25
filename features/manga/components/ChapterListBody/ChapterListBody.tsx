@@ -7,8 +7,9 @@ import { List } from "@/components/ui/List/List"
 import { useBookmarkView } from "@/features/bookmarks/hooks/useBookmarkView"
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { getChapterReadState } from "@/lib/chapters/getChapterReadState"
-import { useChapterPages } from "@/lib/chapters/hooks/useChapterPage"
-import type { ChapterPage, ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
+import { useChapterList } from "@/lib/chapters/hooks/useChapterList"
+
+import type { ChapterListPage, ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
 import type { Manga } from "@/lib/supabase/type"
 import { ChapterRow } from "../ChapterRow/ChapterRow"
 
@@ -16,16 +17,16 @@ interface ChapterListBodyProps {
 	mangaId: string
 	manga: Manga
 	source: ChapterSource
-	externalId: string | null
+	enabled: boolean
 	order: "asc" | "desc"
-	initial: ChapterPage | null
+	initial: ChapterListPage | null
 }
 
 export const ChapterListBody = ({
 	mangaId,
 	manga,
 	source,
-	externalId,
+	enabled,
 	order,
 	initial,
 }: ChapterListBodyProps) => {
@@ -35,10 +36,11 @@ export const ChapterListBody = ({
 	const bookmark = useBookmarksStore((s) => s.getByExternalId(mangaId))
 	const progressNumber = bookmark?.manga.reading_progress[0]?.chapter_number ?? null
 
-	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useChapterPages({
+	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useChapterList({
+		mangaId,
 		source,
-		externalId,
 		order,
+		enabled,
 		initial,
 	})
 
@@ -59,6 +61,7 @@ export const ChapterListBody = ({
 		<>
 			<List
 				items={chapters}
+				keyExtractor={(item) => item.id}
 				className="mt-1 flex flex-col gap-0.5"
 				renderItem={(item) => {
 					const { isCurrent, isRead } = getChapterReadState(
@@ -67,7 +70,6 @@ export const ChapterListBody = ({
 					)
 					return (
 						<ChapterRow
-							key={item.id}
 							chapter={item}
 							mangaId={mangaId}
 							state={isCurrent ? "current" : isRead ? "read" : "unread"}

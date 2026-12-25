@@ -5,7 +5,7 @@ import { useState } from "react"
 import { SectionCard } from "@/components/ui/SectionCard/SectionCard"
 import { SortToggle } from "@/components/ui/SortToggle/SortToggle"
 
-import type { AvailableSource, ChapterPage, ChapterSource } from "@/lib/chapters/types"
+import type { AvailableSource, ChapterListPage, ChapterSource } from "@/lib/chapters/types"
 import type { Manga } from "@/lib/supabase/type"
 import { ChapterListBody } from "../ChapterListBody/ChapterListBody"
 import { ChapterSourceList } from "../ChapterSourceList/ChapterSourceList"
@@ -22,7 +22,7 @@ export const TabChapters = ({
 	manga: Manga
 	activeSource: ChapterSource
 	activeExternalId: string | null
-	initialPage: ChapterPage
+	initialPage: ChapterListPage
 	availableSources: AvailableSource[]
 }) => {
 	const [order, setOrder] = useState<"asc" | "desc">("desc")
@@ -47,7 +47,7 @@ export const TabChapters = ({
 					mangaId={mangaId}
 					manga={manga}
 					source={activeSource}
-					externalId={activeExternalId}
+					enabled={activeExternalId !== null}
 					order={order}
 					initial={order === "desc" ? initialPage : null}
 				/>
