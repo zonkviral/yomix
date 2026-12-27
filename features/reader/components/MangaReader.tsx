@@ -71,20 +71,27 @@ export const MangaReader = ({
 		[chapters, currentChapterId, CHAPTER_ORDER],
 	)
 
-	const nav = useReaderNavigation(pages.length, readingMode, {
-		onAtEnd: () => {
-			if (nextChapter && !chapterLoading) queueMicrotask(() => switchChapter(nextChapter.id))
+	const nav = useReaderNavigation(
+		pages.length,
+		readingMode,
+		{
+			onAtEnd: () => {
+				if (nextChapter && !chapterLoading)
+					queueMicrotask(() => switchChapter(nextChapter.id))
+			},
+			onAtStart: () => {
+				if (prevChapter && !chapterLoading)
+					queueMicrotask(() => switchChapter(prevChapter.id, "last"))
+			},
 		},
-		onAtStart: () => {
-			if (prevChapter && !chapterLoading)
-				queueMicrotask(() => switchChapter(prevChapter.id, "last"))
-		},
-	})
+		Math.min(initialPage, Math.max(0, initialPages.length - 1)),
+	)
 	const navRef = useRef(nav)
 	const zoom = useZoom()
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
+			if (e.defaultPrevented) return
 			if (e.key === "ArrowRight") navRef.current.next()
 			if (e.key === "ArrowLeft") navRef.current.prev()
 		}
@@ -95,10 +102,6 @@ export const MangaReader = ({
 	useEffect(() => {
 		navRef.current = nav
 	}, [nav])
-
-	useEffect(() => {
-		if (initialPage > 0) nav.setIndex(initialPage)
-	}, [initialPage, nav])
 
 	const switchChapter = useCallback(
 		async (chapterId: string, startAt: "first" | "last" = "first") => {

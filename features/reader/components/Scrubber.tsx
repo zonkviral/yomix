@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
+/** biome-ignore-all lint/performance/noImgElement: tiny hover thumbnail */
 "use client"
 
-import { memo, useCallback, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useRef, useState } from "react"
 
 import { useReaderPlayback } from "./ReaderContext"
 
@@ -68,6 +68,8 @@ const ScrubberBase = () => {
 
 	const hoverPage = hoverDash !== null ? dashToPage(hoverDash) : null
 
+	useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
 	return (
 		<div className="px-4 pt-2 pb-3 select-none">
 			<div
@@ -116,14 +118,13 @@ const ScrubberBase = () => {
 					className="pointer-events-none absolute bottom-10 z-2 overflow-hidden rounded border border-white/20 bg-black shadow-2xl transition-opacity duration-100"
 					style={{
 						left: hoverDash !== null ? `${(hoverDash / dashCount) * 100}%` : "0%",
-						transform: "translateX(-25%)",
-						width: 72,
-						height: 100,
+						width: "clamp(56px, 6vw, 96px)",
+						height: "clamp(78px, 10vw, 140px)",
 						opacity: hoverDash !== null ? 1 : 0,
 						pointerEvents: "none",
 					}}
 				>
-					{hoverPage && (
+					{hoverPage !== null && (
 						<img
 							src={pagesThumbs[hoverPage]}
 							alt=""
