@@ -48,7 +48,6 @@ const ChapterPage = async ({ params, searchParams }: Props) => {
 			mangaTitle={title}
 			mangaId={mangaId}
 			source={requested}
-			chapterList={[]}
 			initialChapterId={id}
 			initialPage={Math.max(0, (Number(page) || 1) - 1)}
 			initialPages={chapter.pages}

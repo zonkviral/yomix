@@ -6,6 +6,7 @@
 		"dev": "next dev",
 		"build": "next build",
 		"start": "next start",
+		"test": "vitest run",
 		"lint": "biome lint .",
 		"lint:fix": "biome lint --write .",
 		"format": "biome format --write .",
@@ -41,7 +42,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@tailwindcss/postcss": "^4",
-		"@types/node": "^20",
+		"@types/node": "^26.6.12",
 		"@types/page-flip": "^2.0.4",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
@@ -50,7 +51,8 @@
 		"lint-staged": "^16.2.7",
 		"supabase": "^2.84.4",
 		"tailwindcss": "^4",
-		"typescript": "^5"
+		"typescript": "^5",
+		"vitest": "^5.1.2"
 	},
 	"lint-staged": {
 		"*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,json,jsonc,css,scss,md,mdx}": [

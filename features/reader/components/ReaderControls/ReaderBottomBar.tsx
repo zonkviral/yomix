@@ -1,6 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
+
 import { NavButton } from "@/components/ui/NavButton/NavButton"
+
 import { useChapterNavigation } from "../../hooks/useChapterNavigation"
+
 import { Scrubber } from "../Scrubber"
 import { ChapterSelect } from "./ChapterSelect"
 import { useReaderUI } from "./ReaderUIContext"

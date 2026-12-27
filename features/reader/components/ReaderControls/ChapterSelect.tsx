@@ -3,15 +3,16 @@
 import * as Select from "@radix-ui/react-select"
 import { Check, ChevronDown } from "lucide-react"
 import { cn } from "@/utils/cn"
-import { useReaderConfig, useReaderPlayback } from "../ReaderContext"
+import { useReaderChapters, useReaderConfig, useReaderPlayback } from "../ReaderContext"
 import { useReaderUI } from "./ReaderUIContext"
 
 export const ChapterSelect = () => {
-	const { chapterList, currentChapterId, switchChapter } = useReaderConfig()
+	const { currentChapterId, switchChapter } = useReaderConfig()
+	const { chapters } = useReaderChapters()
 	const { chapterLoading } = useReaderPlayback()
 	const { setSelectOpen } = useReaderUI()
 
-	const current = chapterList.find((c) => c.id === currentChapterId)
+	const current = chapters.find((c) => c.id === currentChapterId)
 
 	return (
 		<Select.Root
@@ -51,7 +52,7 @@ export const ChapterSelect = () => {
 				)}
 			>
 				<Select.Viewport className="[scrollbar-width:none] p-1 [&::-webkit-scrollbar]:hidden">
-					{chapterList.map((chapter) => (
+					{chapters.map((chapter) => (
 						<Select.Item
 							key={chapter.id}
 							value={chapter.id}

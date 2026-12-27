@@ -1,17 +1,27 @@
 "use client"
 
-import { createContext, useContext } from "react"
+import { createContext, type RefObject, useContext } from "react"
 import type { NormalizedChapter } from "@/lib/chapters/types"
 
 export type ReadingMode = "single" | "book" | "webtoon"
 export type ReaderFilter = "default" | "warm" | "invert" | "brightness"
 export type ReaderBgColor = "default" | "black" | "sepia" | "gray"
 
+export interface ReaderChaptersContextValue {
+	chapters: NormalizedChapter[]
+	hasMore: boolean
+	loading: boolean
+	error: string | null
+	loadMore: () => Promise<void>
+	sentinelRef: RefObject<HTMLDivElement | null>
+	prevChapter: NormalizedChapter | null
+	nextChapter: NormalizedChapter | null
+}
+
 export interface ReaderConfigContextValue {
 	mangaTitle: string
 	mangaId: string
 	currentChapterId: string
-	chapterList: NormalizedChapter[]
 	switchChapter: (id: string) => Promise<void>
 	readingMode: ReadingMode
 	setReadingMode: (m: ReadingMode) => void
@@ -31,8 +41,15 @@ export interface ReaderPlaybackContextValue {
 	chapterLoading: boolean
 }
 
+const ReaderChaptersContext = createContext<ReaderChaptersContextValue | null>(null)
 const ReaderConfigContext = createContext<ReaderConfigContextValue | null>(null)
 const ReaderPlaybackContext = createContext<ReaderPlaybackContextValue | null>(null)
+
+export const useReaderChapters = () => {
+	const ctx = useContext(ReaderChaptersContext)
+	if (!ctx) throw new Error("ReaderChaptersContext missing")
+	return ctx
+}
 
 export const useReaderConfig = () => {
 	const ctx = useContext(ReaderConfigContext)
@@ -51,4 +68,4 @@ export const useReader = () => ({
 	...useReaderPlayback(),
 })
 
-export { ReaderConfigContext, ReaderPlaybackContext }
+export { ReaderChaptersContext, ReaderConfigContext, ReaderPlaybackContext }
