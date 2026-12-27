@@ -59,7 +59,7 @@ jobs:
             REMANGA_URL: https://remanga.example.com
             REMANGA_IMG_URL: https://remanga-img.example.com
             NEXT_PUBLIC_SUPABASE_URL: https://project.supabase.example.com
-            # NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: dummy-key # uncomment only if the build fails without it
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: dummy-key
 
         steps:
             - name: Checkout
