@@ -53,4 +53,7 @@ export const SenkuroChapterProvider: ChapterProvider = {
 				: null,
 		}
 	},
+	async getChapterAssets() {
+		throw new Error("Chapter assets are not implemented for this source yet")
+	},
 }

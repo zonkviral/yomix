@@ -29,7 +29,7 @@ export const ChapterSelect = () => {
 					"data-[state=open]:bg-secondary data-[state=open]:text-white",
 				)}
 			>
-				<Select.Value>Глава {current?.attributes.chapter ?? "—"}</Select.Value>
+				<Select.Value>Глава {current?.number ?? "—"}</Select.Value>
 				<Select.Icon>
 					<ChevronDown className="w-3.5 text-white/40 transition group-data-[state=open]/select:rotate-180" />
 				</Select.Icon>
@@ -63,8 +63,8 @@ export const ChapterSelect = () => {
 							)}
 						>
 							<Select.ItemText>
-								Глава {chapter.attributes.chapter}
-								{chapter.attributes.title ? ` — ${chapter.attributes.title}` : ""}
+								Глава {chapter.number}
+								{chapter.title ? ` — ${chapter.title}` : ""}
 							</Select.ItemText>
 							<Select.ItemIndicator className="absolute right-2">
 								<Check className="w-3.5 text-white/60" />

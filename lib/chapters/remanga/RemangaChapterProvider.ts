@@ -13,6 +13,7 @@ const getBranch = unstable_cache(
 	async (externalId: string) => {
 		const slug = toRemangaSlug(externalId)
 		const manga = await getMangaByName(slug)
+		console.log(manga)
 		const branch = manga?.branches?.[0]
 		return branch ? { id: String(branch.id), total: branch.count_chapters } : null
 	},
@@ -24,6 +25,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 	source: "remanga",
 
 	async getChapterList(externalId, options) {
+		console.log("getChapterList", externalId)
 		const branch = await getBranch(externalId)
 		if (!branch) return { chapters: [], nextCursor: null }
 
@@ -43,7 +45,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 			chapters: chapters.map((chapter) => ({
 				id: chapter.id.toString(),
 				number: chapter.chapter,
-                volume: chapter.tome,
+				volume: chapter.tome,
 				title: chapter.name,
 				publishedAt: parseCreatedAt(chapter.upload_date),
 				source: "remanga",
@@ -51,5 +53,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 			nextCursor: nextCursor,
 		}
 	},
-    async getChapterPages(externalId, chapterId) {
+	async getChapterAssets() {
+		throw new Error("Chapter assets are not implemented for this source yet")
+	},
 }

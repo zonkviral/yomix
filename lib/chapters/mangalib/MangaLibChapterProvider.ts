@@ -27,4 +27,7 @@ export const MangaLibChapterProvider: ChapterProvider = {
 			nextCursor: null,
 		}
 	},
+	async getChapterAssets() {
+		throw new Error("Chapter assets are not implemented for this source yet")
+	},
 }

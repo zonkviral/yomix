@@ -1,10 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { getChapterPages } from "@/actions/getChapterPages.action"
+
 import { Noise } from "@/components/ui/Noise/Noise"
+
 import { useZoom } from "@/features/reader/hooks/useZoom"
-import type { Chapter } from "@/lib/MangaDex/types"
+
+import type { ChapterSource, NormalizedChapter } from "@/lib/chapters/types"
+
+import { getChapterAssetsAction } from "../actions/get-chapter-pages.action"
 import { BG_COLOR_MAP } from "../constants"
 import { useReaderNavigation } from "../hooks/useReaderNavigation"
 import { BookCanvas } from "./BookCanvas/BookCanvas"
@@ -22,16 +26,18 @@ import { WebtoonReader } from "./WebtoonReader"
 
 interface MangaReaderProps {
 	mangaId: string
+	source: ChapterSource
 	initialChapterId: string
 	initialPage?: number
 	initialPages: string[]
 	initialPagesThumbs: string[]
-	chapterList: Chapter[]
+	chapterList: NormalizedChapter[]
 	mangaTitle: string
 }
 
 export const MangaReader = ({
 	mangaId,
+	source,
 	initialChapterId,
 	initialPage = 0,
 	initialPages,
@@ -43,6 +49,7 @@ export const MangaReader = ({
 	const [pagesThumbs, setPagesThumbs] = useState(initialPagesThumbs)
 	const [currentChapterId, setCurrentChapterId] = useState(initialChapterId)
 	const [chapterLoading, setChapterLoading] = useState(false)
+	const [chapterError, setChapterError] = useState<string | null>(null)
 
 	const [readingMode, setReadingMode] = useState<ReadingMode>("single")
 	const [filter, setFilter] = useState<ReaderFilter>("default")
@@ -93,25 +100,37 @@ export const MangaReader = ({
 		async (chapterId: string, initialPage?: number) => {
 			const requestId = ++requestIdRef.current
 			setChapterLoading(true)
+			setChapterError(null)
 			try {
-				const data = await getChapterPages(chapterId)
+				const data = await getChapterAssetsAction(mangaId, source, chapterId)
 				if (requestId !== requestIdRef.current) return
+				if (!data.ok) {
+					setChapterError("Не удалось загрузить главу")
+					return
+				}
 
 				setPages(data.pages)
-				setPagesThumbs(data.pagesThumbs)
+				setPagesThumbs(data.thumbs)
 				setCurrentChapterId(chapterId)
 				cacheRef.current = null
 				const pageToSet =
 					initialPage === -1 ? Math.max(0, data.pages.length - 1) : (initialPage ?? 0)
 				nav.setRawIndex(pageToSet)
-				window.history.pushState({}, "", `/manga/${mangaId}/chapter/${chapterId}`)
+				window.history.replaceState(
+					null,
+					"",
+					`/manga/${mangaId}/chapter/${encodeURIComponent(chapterId)}?source=${source}`,
+				)
+			} catch {
+				if (requestId === requestIdRef.current)
+					setChapterError("Не удалось загрузить главу")
 			} finally {
 				if (requestId === requestIdRef.current) {
 					setChapterLoading(false)
 				}
 			}
 		},
-		[mangaId, nav.setRawIndex],
+		[mangaId, source, nav.setRawIndex],
 	)
 
 	const { pageIndex, setIndex, next, prev } = nav
@@ -178,6 +197,14 @@ export const MangaReader = ({
 							{chapterLoading && (
 								<div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50">
 									<div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+								</div>
+							)}
+							{chapterError && (
+								<div
+									role="alert"
+									className="absolute inset-x-0 bottom-24 z-50 mx-auto w-fit rounded bg-rose-900 px-4 py-2 text-sm text-gray-100"
+								>
+									{chapterError}
 								</div>
 							)}
 

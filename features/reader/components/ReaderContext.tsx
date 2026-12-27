@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useContext } from "react"
-import type { Chapter } from "@/lib/MangaDex/types"
+import type { NormalizedChapter } from "@/lib/chapters/types"
 
 export type ReadingMode = "single" | "book" | "webtoon"
 export type ReaderFilter = "default" | "warm" | "invert" | "brightness"
@@ -11,7 +11,7 @@ export interface ReaderConfigContextValue {
 	mangaTitle: string
 	mangaId: string
 	currentChapterId: string
-	chapterList: Chapter[]
+	chapterList: NormalizedChapter[]
 	switchChapter: (id: string) => Promise<void>
 	readingMode: ReadingMode
 	setReadingMode: (m: ReadingMode) => void
