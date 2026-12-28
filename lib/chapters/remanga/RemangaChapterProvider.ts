@@ -14,7 +14,6 @@ const getBranch = unstable_cache(
 	async (externalId: string) => {
 		const slug = toRemangaSlug(externalId)
 		const manga = await getMangaByName(slug)
-		console.log(manga)
 		const branch = manga?.branches?.[0]
 		return branch ? { id: String(branch.id), total: branch.count_chapters } : null
 	},
@@ -26,7 +25,6 @@ export const RemangaChapterProvider: ChapterProvider = {
 	source: "remanga",
 
 	async getChapterList(mangaId, options) {
-		console.log("getChapterList", mangaId)
 		const branch = await getBranch(mangaId)
 		if (!branch) return { chapters: [], nextCursor: null }
 
@@ -56,6 +54,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 	},
 	async getChapterAssets(chapterId) {
 		const chapterDetail = await getChapterDetail(chapterId)
-		return { pages: chapterDetail.pages.map((page) => page[0].link) }
+		const pages = chapterDetail.pages.map((page) => page[0].link)
+		return { pages }
 	},
 }

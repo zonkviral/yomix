@@ -26,7 +26,7 @@ export const createClient = async () => {
 						cookieStore.set(name, value, options)
 					})
 				} catch (error) {
-					console.log(error)
+					console.error(error)
 				}
 			},
 		},
