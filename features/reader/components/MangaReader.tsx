@@ -176,10 +176,11 @@ export const MangaReader = ({
 			next,
 			prev,
 			totalPages: pages.length,
+			pages,
 			pagesThumbs,
 			chapterLoading,
 		}),
-		[pageIndex, setIndex, next, prev, pages.length, pagesThumbs, chapterLoading],
+		[pageIndex, setIndex, next, prev, pages.length, pagesThumbs, chapterLoading, pages],
 	)
 
 	return (

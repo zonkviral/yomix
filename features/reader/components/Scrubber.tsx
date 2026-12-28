@@ -8,7 +8,7 @@ import { useReaderPlayback } from "./ReaderContext"
 const MAX_DASHES = 60
 
 const ScrubberBase = () => {
-	const { pageIndex, setIndex, totalPages, pagesThumbs } = useReaderPlayback()
+	const { pageIndex, setIndex, totalPages, pagesThumbs, pages } = useReaderPlayback()
 	const trackRef = useRef<HTMLDivElement>(null)
 	const [hoverDash, setHoverDash] = useState<number | null>(null)
 	const frame = useRef<number>(0)
@@ -126,7 +126,7 @@ const ScrubberBase = () => {
 				>
 					{hoverPage !== null && (
 						<img
-							src={pagesThumbs[hoverPage]}
+							src={pagesThumbs[hoverPage] ?? pages[hoverPage]}
 							alt=""
 							className="h-full w-full object-cover"
 						/>

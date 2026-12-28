@@ -50,6 +50,15 @@ export interface RemangaResponse {
 export interface SearchResponse {
 	content: SearchedManga[]
 }
+
+export interface ChapterPage {
+	id: number
+	link: string
+	height: number
+	width: number
+	count_comments: number
+}
+
 export interface Chapter {
 	id: number
 	index: number
@@ -57,4 +66,26 @@ export interface Chapter {
 	chapter: string
 	name: string
 	upload_date: string
+}
+
+export interface ImageServer {
+	id: number
+	name: string
+	link: string
+	fallback_link: string
+}
+
+export interface ChapterDetail extends Chapter {
+	score: number
+	is_paid: boolean
+	purchase_type: number
+	title_id: number
+	volume_id: number | null
+	branch_id: number
+	price: number | null
+	pub_date: string | null
+	delay_pub_date: string
+	is_published: boolean
+	server: ImageServer
+	pages: ChapterPage[][]
 }

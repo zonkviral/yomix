@@ -37,7 +37,7 @@ export const MangaDexChapterProvider: ChapterProvider = {
 			nextCursor: chapters.length > 0 && next < total ? String(next) : null,
 		}
 	},
-	async getChapterAssets(_externalId, chapterId) {
+	async getChapterAssets(chapterId) {
 		const { baseUrl, chapter } = await getMangaChapter(chapterId)
 		const proxied = (dir: string, files: string[]) =>
 			files.map(

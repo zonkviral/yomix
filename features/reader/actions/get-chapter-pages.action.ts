@@ -28,10 +28,7 @@ export const getChapterAssetsAction = async (
 			return { ok: false, error: "Source unavailable" } as const
 		}
 
-		const { pages, thumbs } = await getChapterProvider(requested).getChapterAssets(
-			resolved.externalId,
-			chapterId,
-		)
+		const { pages, thumbs } = await getChapterProvider(requested).getChapterAssets(chapterId)
 		return { ok: true, pages, thumbs: thumbs ?? pages } as const
 	} catch {
 		return { ok: false, error: "Failed to load chapter" } as const

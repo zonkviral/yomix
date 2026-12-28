@@ -1,5 +1,7 @@
 import { apiFetchHandler } from "@/utils/apiFetchHandler"
+
 import { REMANGA_URL } from "./constants"
+
 import type { ReManga } from "./types"
 
 export const getMangaByName = async (slug: string): Promise<ReManga | null> => {

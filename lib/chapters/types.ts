@@ -35,5 +35,5 @@ export interface ChapterAssets {
 export interface ChapterProvider {
 	readonly source: ChapterSource
 	getChapterList(sourceMangaId: string, options?: ChapterListOptions): Promise<ChapterListPage>
-	getChapterAssets(sourceMangaId: string, chapterId: string): Promise<ChapterAssets>
+	getChapterAssets(chapterId: string): Promise<ChapterAssets>
 }

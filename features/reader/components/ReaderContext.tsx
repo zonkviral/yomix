@@ -33,6 +33,7 @@ export interface ReaderConfigContextValue {
 
 export interface ReaderPlaybackContextValue {
 	pageIndex: number
+	pages: string[]
 	totalPages: number
 	pagesThumbs: string[]
 	setIndex: (i: number) => void

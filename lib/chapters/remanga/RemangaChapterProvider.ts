@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache"
 
+import { getChapterDetail } from "@/lib/remanga/getChapterDetail"
 import { getMangaByName } from "@/lib/remanga/getMangaByName"
 import { getMangaChaptersList } from "@/lib/remanga/getMangaChaptersList"
 
@@ -24,9 +25,9 @@ const getBranch = unstable_cache(
 export const RemangaChapterProvider: ChapterProvider = {
 	source: "remanga",
 
-	async getChapterList(externalId, options) {
-		console.log("getChapterList", externalId)
-		const branch = await getBranch(externalId)
+	async getChapterList(mangaId, options) {
+		console.log("getChapterList", mangaId)
+		const branch = await getBranch(mangaId)
 		if (!branch) return { chapters: [], nextCursor: null }
 
 		const page = options?.cursor == null ? 1 : Number(options.cursor)
@@ -53,7 +54,8 @@ export const RemangaChapterProvider: ChapterProvider = {
 			nextCursor: nextCursor,
 		}
 	},
-	async getChapterAssets() {
-		throw new Error("Chapter assets are not implemented for this source yet")
+	async getChapterAssets(chapterId) {
+		const chapterDetail = await getChapterDetail(chapterId)
+		return { pages: chapterDetail.pages.map((page) => page[0].link) }
 	},
 }

@@ -41,7 +41,7 @@ const ChapterPage = async ({ params, searchParams }: Props) => {
 	const resolved = await resolveMangaSource(mangaId, requested, shikimori?.externalLinks ?? [])
 	if (resolved.source !== requested || !resolved.externalId) notFound()
 
-	const chapter = await getChapterProvider(requested).getChapterAssets(resolved.externalId, id)
+	const chapter = await getChapterProvider(requested).getChapterAssets(id)
 
 	return (
 		<MangaReader
