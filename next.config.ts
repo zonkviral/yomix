@@ -8,9 +8,15 @@ const getUrl = (name: string) => {
 
 const uploadUrl = getUrl("MANGADEX_UPLOADS_URL")
 const baseUrl = getUrl("MANGADEX_BASE_URL")
+
 const remangaUrl = getUrl("REMANGA_URL")
 const remangaImgUrl = getUrl("REMANGA_IMG_URL")
+
 const supabaseUrl = getUrl("NEXT_PUBLIC_SUPABASE_URL")
+
+const senkuroUrl = getUrl("SENKURO_URL")
+const senkuroImgUrlOriginal = getUrl("SENKURO_IMG_URL_ORIGINAL")
+const senkuroImgUrlCompressed = getUrl("SENKURO_IMG_URL_COMPRESSED")
 
 const nextConfig: NextConfig = {
 	images: {
@@ -31,6 +37,9 @@ const nextConfig: NextConfig = {
 			{ hostname: uploadUrl.hostname },
 			{ hostname: remangaUrl.hostname },
 			{ hostname: remangaImgUrl.hostname },
+			{ hostname: senkuroUrl.hostname },
+			{ hostname: senkuroImgUrlOriginal.hostname },
+			{ hostname: senkuroImgUrlCompressed.hostname },
 		],
 	},
 	poweredByHeader: false,

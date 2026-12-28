@@ -1,4 +1,4 @@
-export type SenkuroChapter = {
+export interface SenkuroChapter {
 	id: string
 	slug: string
 	number: string
@@ -6,4 +6,25 @@ export type SenkuroChapter = {
 	name: string | null
 	createdAt: string
 	teamIds: string[]
+}
+interface SenkuroImageDetails {
+	height: number
+	width: number
+	url: string
+}
+interface SenkuroImage {
+	compress: SenkuroImageDetails
+	original: SenkuroImageDetails
+}
+
+interface SenkuroChapterPages {
+	id: string
+	number: string
+	image: SenkuroImage
+}
+
+export interface SenkuroChapterDetails extends Omit<SenkuroChapter, "createdAt"> {
+	prevSlug: "118907256770217517"
+	nextSlug: null
+	pages: SenkuroChapterPages[]
 }

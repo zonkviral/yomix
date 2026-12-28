@@ -20,6 +20,5 @@ export const getChapters = async (
 		after,
 		orderBy: { direction: order, field: "NUMBER" },
 	})
-	console.log(data.mangaChapters)
 	return data
 }

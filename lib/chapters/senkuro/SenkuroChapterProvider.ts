@@ -1,12 +1,10 @@
 import { unstable_cache } from "next/cache"
-
-import { getChapters } from "@/lib/senkuro/chapters"
 import { senkuroRequest } from "@/lib/senkuro/client"
+import { getChapter } from "@/lib/senkuro/getChapter"
+import { getChapters } from "@/lib/senkuro/getChapters"
 import { MANGA_QUERY } from "@/lib/senkuro/queries"
 import type { SenkuroChapter } from "@/lib/senkuro/types"
-
 import type { ChapterProvider, NormalizedChapter } from "../types"
-
 import { parseCreatedAt } from "../utils/parseCreatedAt"
 
 const getBranchId = unstable_cache(
@@ -53,7 +51,10 @@ export const SenkuroChapterProvider: ChapterProvider = {
 				: null,
 		}
 	},
-	async getChapterAssets() {
-		throw new Error("Chapter assets are not implemented for this source yet")
+	async getChapterAssets(chapterId) {
+		const data = await getChapter(chapterId)
+		const pages = data.pages.map((page) => page.image.original.url)
+		const thumbs = data.pages.map((page) => page.image.compress.url)
+		return { pages, thumbs }
 	},
 }
