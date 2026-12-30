@@ -1,17 +1,14 @@
 import { Play } from "lucide-react"
+
 import Link from "next/link"
+
 import { useBookmarkView } from "@/features/bookmarks/hooks/useBookmarkView"
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { getProgress } from "@/features/bookmarks/utils/helpers"
+
 import { cn } from "@/utils/cn"
 
-export const ReadButton = ({
-	mangaId,
-	startChapterId,
-}: {
-	mangaId: string
-	startChapterId?: string
-}) => {
+export const ReadButton = ({ mangaId }: { mangaId: string }) => {
 	const bookmark = useBookmarksStore((s) => s.getByExternalId(mangaId))
 	const progress = getProgress(bookmark)
 	const { ready } = useBookmarkView(mangaId, bookmark)
@@ -22,11 +19,9 @@ export const ReadButton = ({
 
 	const hasProgress = Boolean(progress?.chapter_id)
 
-	const href = hasProgress
-		? `/manga/${mangaId}/chapter/${progress?.chapter_id}?page=${Math.max(1, progress?.page_number ?? 1)}`
-		: startChapterId
-			? `/manga/${mangaId}/chapter/${startChapterId}?page=1`
-			: `/manga/${mangaId}?tab=chapters`
+	const href = progress?.chapter_id
+		? `/manga/${mangaId}/chapter/${encodeURIComponent(progress.chapter_id)}?source=${progress.source}&page=${Math.max(1, progress.page_number ?? 1)}`
+		: `/manga/${mangaId}/read`
 
 	const label = hasProgress ? "Продолжить" : "Читать с начала"
 	const subLabel = hasProgress ? `Глава ${progress?.chapter_number ?? 1}` : "Глава 1"
