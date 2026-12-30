@@ -58,6 +58,11 @@ jobs:
             MANGADEX_UPLOADS_URL: https://mangadex-uploads.example.com
             REMANGA_URL: https://remanga.example.com
             REMANGA_IMG_URL: https://remanga-img.example.com
+            SENKURO_URL: https://senkuro.example.com
+            SENKURO_IMG_URL_ORIGINAL: https://senkuro-img.example.com/original
+            SENKURO_IMG_URL_COMPRESSED: https://senkuro-img.example.com/compressed
+            MANGALIB_URL: https://mangalib.example.com
+            MANGALIB_IMG_URL: https://mangalib-img.example.com
             NEXT_PUBLIC_SUPABASE_URL: https://project.supabase.example.com
             NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: dummy-key
 
