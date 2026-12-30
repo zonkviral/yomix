@@ -47,6 +47,13 @@ export const saveProgress = async (payload: ProgressPayload) => {
 	} else {
 		mangaId = await resolveMangaId(supabase, payload.externalId)
 		if (!mangaId) return { error: "Manga not found" }
+		const { data: bookmark } = await supabase
+			.from("bookmarks")
+			.select("id")
+			.eq("user_id", user.id)
+			.eq("manga_id", mangaId)
+			.maybeSingle()
+		if (!bookmark) return { error: "Not bookmarked" }
 	}
 
 	const { error } = await supabase.from("reading_progress").upsert(
