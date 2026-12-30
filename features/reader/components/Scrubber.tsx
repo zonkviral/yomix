@@ -126,7 +126,7 @@ const ScrubberBase = () => {
 				>
 					{hoverPage !== null && (
 						<img
-							src={pagesThumbs[hoverPage] ?? pages[hoverPage]}
+							src={pagesThumbs[hoverPage]}
 							alt=""
 							className="h-full w-full object-cover"
 						/>
