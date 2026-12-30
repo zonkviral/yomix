@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: skeleton not needed */
 export const BookmarksSkeleton = ({
 	sidebar = false,
 	rowBookmarks = true,
@@ -14,16 +15,16 @@ export const BookmarksSkeleton = ({
 					<div className="h-8 w-48 rounded bg-neutral-800" />
 					<div className="h-4 w-96 rounded bg-neutral-800" />
 					<div className="flex gap-4">
-						{[...Array(3)].map((num) => (
-							<div key={num} className="h-60 w-40 rounded bg-neutral-800" />
+						{[...Array(3)].map((_, index) => (
+							<div key={index} className="h-60 w-40 rounded bg-neutral-800" />
 						))}
 					</div>
 				</>
 			)}
 			{rowBookmarks && (
 				<div className="grid grid-cols-2 gap-3">
-					{[...Array(2)].map((num) => (
-						<div key={num} className="h-20 w-full rounded bg-neutral-800" />
+					{[...Array(2)].map((_, index) => (
+						<div key={index} className="h-20 w-full rounded bg-neutral-800" />
 					))}
 				</div>
 			)}

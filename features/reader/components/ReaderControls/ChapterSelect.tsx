@@ -51,7 +51,7 @@ export const ChapterSelect = () => {
 					"data-[side=bottom]:slide-in-from-top-2",
 				)}
 			>
-				<Select.Viewport className="[scrollbar-width:none] p-1 [&::-webkit-scrollbar]:hidden">
+				<Select.Viewport className="scrollbar-none p-1 [&::-webkit-scrollbar]:hidden">
 					{chapters.map((chapter) => (
 						<Select.Item
 							key={chapter.id}

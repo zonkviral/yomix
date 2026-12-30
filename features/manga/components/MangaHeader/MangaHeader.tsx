@@ -54,7 +54,6 @@ export const MangaHeader = ({
 					src={coverUrl ?? ""}
 					alt={`Обложка манги ${altTitle}`}
 					fill
-					priority
 					className="rounded-lg object-cover shadow-lg"
 					sizes="
                         (max-width: 768px) 50vw,
@@ -107,7 +106,7 @@ export const MangaHeader = ({
 					)}
 				/>
 				<div className="mt-4 flex gap-2 text-xl">
-					<ReadButton mangaId={id} startChapterId="1" />
+					<ReadButton mangaId={id} />
 					<BookmarkButton mangaId={id} manga={manga} />
 					<button
 						type="button"
