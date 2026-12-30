@@ -51,7 +51,7 @@ export const SenkuroChapterProvider: ChapterProvider = {
 				: null,
 		}
 	},
-	async getChapterAssets(chapterId) {
+	async getChapterAssets(_, chapterId) {
 		const data = await getChapter(chapterId)
 		const pages = data.pages.map((page) => page.image.original.url)
 		const thumbs = data.pages.map((page) => page.image.compress.url)

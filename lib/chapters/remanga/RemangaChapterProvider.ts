@@ -52,7 +52,7 @@ export const RemangaChapterProvider: ChapterProvider = {
 			nextCursor: nextCursor,
 		}
 	},
-	async getChapterAssets(chapterId) {
+	async getChapterAssets(_, chapterId) {
 		const chapterDetail = await getChapterDetail(chapterId)
 		const pages = chapterDetail.pages.map((page) => page[0].link)
 		return { pages }

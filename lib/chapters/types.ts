@@ -16,7 +16,7 @@ export interface ChapterListPage {
 	nextCursor: string | null
 }
 
-export interface ChapterListOptions {
+interface ChapterListOptions {
 	limit?: number
 	order?: "asc" | "desc"
 	cursor?: string | null
@@ -35,5 +35,5 @@ export interface ChapterAssets {
 export interface ChapterProvider {
 	readonly source: ChapterSource
 	getChapterList(sourceMangaId: string, options?: ChapterListOptions): Promise<ChapterListPage>
-	getChapterAssets(chapterId: string): Promise<ChapterAssets>
+	getChapterAssets(slug: string, chapterId: string): Promise<ChapterAssets>
 }

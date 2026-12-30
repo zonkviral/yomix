@@ -17,7 +17,7 @@ export const getMangaChaptersList = async (
 			Referer: "https://mangalib.me/",
 			Origin: "https://mangalib.me",
 		},
-		next: { revalidate: 60 * 60 * 24 },
+		next: { revalidate: 60 * 10 },
 	})
 	if (!res.ok) {
 		console.error("getMangaChaptersList", res.status)
