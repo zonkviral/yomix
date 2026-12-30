@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { Noise } from "@/components/ui/Noise/Noise"
+import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { useZoom } from "@/features/reader/hooks/useZoom"
 import { useChapterList } from "@/lib/chapters/hooks/useChapterList"
 import type { ChapterSource } from "@/lib/chapters/types"
+import type { Bookmark } from "@/lib/supabase/type"
 import { getChapterAssetsAction } from "../actions/get-chapter-pages.action"
 import { BG_COLOR_MAP } from "../constants"
 import { useLoadAroundCurrent } from "../hooks/useLoadAroundCurrent"
@@ -27,6 +29,7 @@ import { WebtoonReader } from "./WebtoonReader"
 
 interface MangaReaderProps {
 	mangaId: string
+	bookmark: Bookmark | null
 	source: ChapterSource
 	initialChapterId: string
 	initialPage?: number
@@ -37,6 +40,7 @@ interface MangaReaderProps {
 
 export const MangaReader = ({
 	mangaId,
+	bookmark,
 	source,
 	initialChapterId,
 	initialPage = 0,
@@ -57,6 +61,11 @@ export const MangaReader = ({
 	const cacheRef = useRef<BookCache | null>(null)
 	const requestIdRef = useRef(0)
 	const CHAPTER_ORDER = "desc" as const
+
+	const hydrateActiveBookmark = useBookmarksStore((s) => s.hydrateActiveBookmark)
+	useEffect(() => {
+		hydrateActiveBookmark(bookmark ?? null)
+	}, [hydrateActiveBookmark, bookmark])
 
 	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useChapterList({
 		mangaId,

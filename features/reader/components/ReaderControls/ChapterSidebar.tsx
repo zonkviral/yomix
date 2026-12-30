@@ -1,85 +1,75 @@
 "use client"
 
-import { Bookmark, Eye, EyeOff, LoaderCircle } from "lucide-react"
-import { useCallback, useEffect, useRef } from "react"
+import { LoaderCircle } from "lucide-react"
+import { useCallback } from "react"
 import { List } from "@/components/ui/List/List"
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { findByExternalId } from "@/features/bookmarks/store/helpers"
 import type { NormalizedChapter } from "@/lib/chapters/types"
 import { useReaderChapters, useReaderConfig, useReaderPlayback } from "../ReaderContext"
+import { ChapterSidebarRow, type SidebarChapterState } from "./ChapterSidebarRow"
 import { useReaderUI } from "./ReaderUIContext"
 
 export const ChapterSidebar = () => {
-	const { saveProgress, bookmarks } = useBookmarksStore()
+	const { bookmarks } = useBookmarksStore()
 
 	const { currentChapterId, switchChapter, mangaId } = useReaderConfig()
 	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useReaderChapters()
-	const { chapterLoading, pageIndex } = useReaderPlayback()
-
+	const { chapterLoading } = useReaderPlayback()
 	const { sidebarOpen } = useReaderUI()
-	const activeRef = useRef<HTMLButtonElement>(null)
-	const isRead = findByExternalId(bookmarks, mangaId)
 
-	useEffect(() => {
-		if (!sidebarOpen) return
+	const bookmark = findByExternalId(bookmarks, mangaId)
+	const hasBookmark = bookmark != null
+	const progress = bookmark?.manga.reading_progress[0]
+	const progressChapterId = progress?.chapter_id
+	const progressNumber = progress?.chapter_number ?? 0
 
-		const timer = setTimeout(() => {
-			activeRef.current?.scrollIntoView({
-				block: "center",
-				behavior: "smooth",
-			})
-		}, 350)
-
-		return () => clearTimeout(timer)
-	}, [sidebarOpen])
+	const centerRow = useCallback((el: HTMLElement | null) => {
+		const row = el?.closest("li")
+		const container = row?.offsetParent
+		if (!row || !(container instanceof HTMLElement)) return
+		container.scrollTop = row.offsetTop - (container.clientHeight - row.offsetHeight) / 2
+	}, [])
 
 	const renderChapterItem = useCallback(
-		(data: NormalizedChapter) => {
-			const isActive = data.id === currentChapterId
-			const chapterNumber = parseFloat(data.number)
-			const progressChapterNumber = isRead?.manga.reading_progress[0]?.chapter_number ?? 0
+		(chapter: NormalizedChapter) => {
+			const isActive = chapter.id === currentChapterId
+			let state: SidebarChapterState = "unread"
+			if (progressChapterId === chapter.id) state = "current"
+			else if (hasBookmark && progressNumber > parseFloat(chapter.number)) state = "read"
 
 			return (
-				<div
-					className={`flex px-1 py-1.5 hover:bg-neutral-800 hover:text-white ${isActive ? "bg-neutral-800 text-white" : ""}`}
-				>
-					<button
-						type="button"
-						// onClick={() =>
-						// 	saveProgress(mangaId, data.id!, chapterNumber, isActive ? pageIndex : 1)
-						// }
-					>
-						{isRead?.manga.reading_progress[0]?.chapter_id === data.id ? (
-							<Bookmark className="mx-2 w-4 fill-rose-700 stroke-0" />
-						) : isRead && progressChapterNumber > chapterNumber ? (
-							<Eye className="mx-2 w-4 text-neutral-700 hover:text-neutral-200" />
-						) : (
-							<EyeOff className="mx-2 w-4 text-neutral-400 hover:text-neutral-200" />
-						)}
-					</button>
-					<button
-						ref={isActive ? activeRef : null}
-						type="button"
-						disabled={chapterLoading}
-						onClick={() => switchChapter(data.id)}
-						className="flex w-full p-1 text-left text-sm text-white/60 transition-colors duration-150 hover:underline disabled:opacity-50"
-					>
-						{`${data.volume ? `Том ${data.volume} - ` : ""}Глава ${data.number}`}
-					</button>
-				</div>
+				<ChapterSidebarRow
+					id={chapter.id}
+					label={`${chapter.volume ? `Том ${chapter.volume} - ` : ""}Глава ${chapter.number}`}
+					state={state}
+					isActive={isActive}
+					disabled={chapterLoading}
+					onSelect={switchChapter}
+					centerRef={isActive ? centerRow : undefined}
+				/>
 			)
 		},
-		[currentChapterId, isRead, switchChapter, chapterLoading],
+		[
+			currentChapterId,
+			chapterLoading,
+			switchChapter,
+			centerRow,
+			hasBookmark,
+			progressChapterId,
+			progressNumber,
+		],
 	)
 
 	return (
 		<div
-			className={`absolute top-(--reader-top-h) bottom-(--reader-bottom-h) z-3 w-fit [scrollbar-width:none] overflow-y-auto bg-primary shadow-[4px_0px_2px_-2px_black] transition-transform duration-300 ease-in-out [&::-webkit-scrollbar]:hidden ${
+			className={`absolute top-(--reader-top-h) bottom-(--reader-bottom-h) z-3 w-fit scrollbar-none overflow-y-auto bg-primary shadow-[4px_0px_2px_-2px_black] transition-transform duration-300 ease-in-out [&::-webkit-scrollbar]:hidden ${
 				sidebarOpen ? "translate-x-0" : "-translate-x-full"
 			}`}
 		>
 			<List
 				className="py-1"
+				listClassName="[content-visibility:auto] [contain-intrinsic-size:auto_40px]"
 				items={chapters}
 				keyExtractor={(chapter) => chapter.id}
 				renderItem={renderChapterItem}
