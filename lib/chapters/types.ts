@@ -44,6 +44,16 @@ export interface ChapterAssetsParams {
 	chapterId: string
 }
 
+export type ChapterIndexEntry = Pick<
+	NormalizedChapter,
+	"id" | "number" | "volume" | "title" | "source"
+>
+
+export interface ChapterIndex {
+	chapters: ChapterIndexEntry[]
+	truncated: boolean
+}
+
 export interface ChapterProvider {
 	readonly source: ChapterSource
 	getChapterList(sourceMangaId: string, options?: ChapterListOptions): Promise<ChapterListPage>
