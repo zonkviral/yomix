@@ -8,7 +8,7 @@ import { useReaderPlayback } from "./ReaderContext"
 const MAX_DASHES = 60
 
 const ScrubberBase = () => {
-	const { pageIndex, setIndex, totalPages, pagesThumbs, pages } = useReaderPlayback()
+	const { pageIndex, setIndex, totalPages, pagesThumbs } = useReaderPlayback()
 	const trackRef = useRef<HTMLDivElement>(null)
 	const [hoverDash, setHoverDash] = useState<number | null>(null)
 	const frame = useRef<number>(0)

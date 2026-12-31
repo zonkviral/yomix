@@ -19,6 +19,7 @@ const senkuroImgUrlOriginal = getUrl("SENKURO_IMG_URL_ORIGINAL")
 const senkuroImgUrlCompressed = getUrl("SENKURO_IMG_URL_COMPRESSED")
 
 const nextConfig: NextConfig = {
+	allowedDevOrigins: ["192.168.1.22"],
 	images: {
 		localPatterns: [{ pathname: "/**" }],
 		remotePatterns: [

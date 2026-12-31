@@ -5,7 +5,7 @@ import { useCallback } from "react"
 import { List } from "@/components/ui/List/List"
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { findByExternalId } from "@/features/bookmarks/store/helpers"
-import type { NormalizedChapter } from "@/lib/chapters/types"
+import type { ChapterIndexEntry } from "@/lib/chapters/types"
 import { useReaderChapters, useReaderConfig, useReaderPlayback } from "../ReaderContext"
 import { ChapterSidebarRow, type SidebarChapterState } from "./ChapterSidebarRow"
 import { useReaderUI } from "./ReaderUIContext"
@@ -14,7 +14,7 @@ export const ChapterSidebar = () => {
 	const { bookmarks } = useBookmarksStore()
 
 	const { currentChapterId, switchChapter, mangaId } = useReaderConfig()
-	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useReaderChapters()
+	const { chapters, loading, error, retry } = useReaderChapters()
 	const { chapterLoading } = useReaderPlayback()
 	const { sidebarOpen } = useReaderUI()
 
@@ -32,7 +32,7 @@ export const ChapterSidebar = () => {
 	}, [])
 
 	const renderChapterItem = useCallback(
-		(chapter: NormalizedChapter) => {
+		(chapter: ChapterIndexEntry) => {
 			const isActive = chapter.id === currentChapterId
 			let state: SidebarChapterState = "unread"
 			if (progressChapterId === chapter.id) state = "current"
@@ -74,12 +74,11 @@ export const ChapterSidebar = () => {
 				keyExtractor={(chapter) => chapter.id}
 				renderItem={renderChapterItem}
 			/>
-			{hasMore && <div ref={sentinelRef} aria-hidden className="h-px" />}
 			{loading && <LoaderCircle className="mx-auto my-3 w-5 animate-spin text-neutral-500" />}
 			{error && (
 				<button
 					type="button"
-					onClick={loadMore}
+					onClick={retry}
 					className="mx-auto my-3 block rounded bg-rose-900 px-3 py-1.5 text-sm text-gray-100 transition hover:bg-rose-800"
 				>
 					Повторить

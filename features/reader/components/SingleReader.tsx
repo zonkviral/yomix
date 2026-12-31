@@ -27,6 +27,7 @@ export const SingleReader = ({ pages }: { pages: string[] }) => {
 				className="absolute top-0 right-0 z-10 h-full w-1/3 cursor-pointer"
 				onClick={next}
 			/>
+			{/** biome-ignore lint/performance/noImgElement: <dynamic image> */}
 			<img
 				style={{ filter: FILTER_MAP[filter] }}
 				key={pageIndex}

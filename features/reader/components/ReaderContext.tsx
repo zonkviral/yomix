@@ -1,21 +1,19 @@
 "use client"
 
-import { createContext, type RefObject, useContext } from "react"
-import type { NormalizedChapter } from "@/lib/chapters/types"
+import { createContext, useContext } from "react"
+import type { ChapterIndexEntry } from "@/lib/chapters/types"
 
 export type ReadingMode = "single" | "book" | "webtoon"
 export type ReaderFilter = "default" | "warm" | "invert" | "brightness"
 export type ReaderBgColor = "default" | "black" | "sepia" | "gray"
 
 export interface ReaderChaptersContextValue {
-	chapters: NormalizedChapter[]
-	hasMore: boolean
+	chapters: ChapterIndexEntry[]
 	loading: boolean
 	error: string | null
-	loadMore: () => Promise<void>
-	sentinelRef: RefObject<HTMLDivElement | null>
-	prevChapter: NormalizedChapter | null
-	nextChapter: NormalizedChapter | null
+	retry: () => void
+	prevChapter: ChapterIndexEntry | null
+	nextChapter: ChapterIndexEntry | null
 }
 
 export interface ReaderConfigContextValue {
@@ -33,7 +31,6 @@ export interface ReaderConfigContextValue {
 
 export interface ReaderPlaybackContextValue {
 	pageIndex: number
-	pages: string[]
 	totalPages: number
 	pagesThumbs: string[]
 	setIndex: (i: number) => void

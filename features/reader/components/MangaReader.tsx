@@ -5,12 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Noise } from "@/components/ui/Noise/Noise"
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarks.store"
 import { useZoom } from "@/features/reader/hooks/useZoom"
-import { useChapterList } from "@/lib/chapters/hooks/useChapterList"
+import { useChapterIndex } from "@/lib/chapters/hooks/useChapterIndex"
 import type { ChapterSource } from "@/lib/chapters/types"
 import type { Bookmark } from "@/lib/supabase/type"
 import { getChapterAssetsAction } from "../actions/get-chapter-pages.action"
 import { BG_COLOR_MAP } from "../constants"
-import { useLoadAroundCurrent } from "../hooks/useLoadAroundCurrent"
 import { useReaderNavigation } from "../hooks/useReaderNavigation"
 import { getNeighbors } from "../utils/get-neighbors"
 import { BookCanvas } from "./BookCanvas/BookCanvas"
@@ -67,13 +66,7 @@ export const MangaReader = ({
 		hydrateActiveBookmark(bookmark ?? null)
 	}, [hydrateActiveBookmark, bookmark])
 
-	const { chapters, hasMore, loading, error, loadMore, sentinelRef } = useChapterList({
-		mangaId,
-		source,
-		order: CHAPTER_ORDER,
-		enabled: true,
-	})
-	useLoadAroundCurrent(chapters, currentChapterId, { hasMore, loading, error, loadMore })
+	const { chapters, loading, error, retry } = useChapterIndex(mangaId, source)
 
 	const { prev: prevChapter, next: nextChapter } = useMemo(
 		() => getNeighbors(chapters, currentChapterId, CHAPTER_ORDER),
@@ -150,17 +143,8 @@ export const MangaReader = ({
 
 	const { pageIndex, setIndex, next, prev } = nav
 	const chaptersValue = useMemo(
-		() => ({
-			chapters,
-			hasMore,
-			loading,
-			error,
-			loadMore,
-			sentinelRef,
-			prevChapter,
-			nextChapter,
-		}),
-		[chapters, hasMore, loading, error, loadMore, sentinelRef, prevChapter, nextChapter],
+		() => ({ chapters, loading, error, retry, prevChapter, nextChapter }),
+		[chapters, loading, error, retry, prevChapter, nextChapter],
 	)
 	const configValue = useMemo(
 		() => ({
@@ -185,7 +169,6 @@ export const MangaReader = ({
 			next,
 			prev,
 			totalPages: pages.length,
-			pages,
 			pagesThumbs,
 			chapterLoading,
 		}),

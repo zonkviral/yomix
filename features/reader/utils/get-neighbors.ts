@@ -1,7 +1,5 @@
-import type { NormalizedChapter } from "@/lib/chapters/types"
-
-export const getNeighbors = (
-	chapters: NormalizedChapter[],
+export const getNeighbors = <T extends { id: string }>(
+	chapters: T[],
 	currentId: string,
 	order: "asc" | "desc",
 ) => {
