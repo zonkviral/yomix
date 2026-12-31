@@ -29,8 +29,8 @@ export const MangaLibChapterProvider: ChapterProvider = {
 			nextCursor: null,
 		}
 	},
-	async getChapterAssets(slug, chapterId) {
-		const mangaId = await getMangaLibSlugUrl(slug)
+	async getChapterAssets({ sourceMangaId, chapterId }) {
+		const mangaId = await getMangaLibSlugUrl(sourceMangaId)
 		if (!mangaId) throw new Error("MangaLib manga not found")
 
 		const chapter = (await getMangaChaptersList(mangaId)).find(
@@ -44,6 +44,9 @@ export const MangaLibChapterProvider: ChapterProvider = {
 				(p) =>
 					`/api/mangalib-image?url=${encodeURIComponent(`${MANGALIB_IMG_URL}/${p.url}`)}`,
 			),
+			thumbs: [],
+			prev: null,
+			next: null,
 		}
 	},
 }

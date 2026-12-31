@@ -2,6 +2,11 @@ export const CHAPTER_SOURCES = ["mangadex", "remanga", "mangalib", "senkuro"] as
 
 export type ChapterSource = (typeof CHAPTER_SOURCES)[number]
 
+export interface ChapterRef {
+	id: string
+	number?: string
+}
+
 export interface NormalizedChapter {
 	id: string
 	number: string
@@ -30,10 +35,17 @@ export interface AvailableSource {
 export interface ChapterAssets {
 	pages: string[]
 	thumbs?: string[]
+	prev: ChapterRef | null
+	next: ChapterRef | null
+}
+
+export interface ChapterAssetsParams {
+	sourceMangaId: string
+	chapterId: string
 }
 
 export interface ChapterProvider {
 	readonly source: ChapterSource
 	getChapterList(sourceMangaId: string, options?: ChapterListOptions): Promise<ChapterListPage>
-	getChapterAssets(slug: string, chapterId: string): Promise<ChapterAssets>
+	getChapterAssets(params: ChapterAssetsParams): Promise<ChapterAssets>
 }

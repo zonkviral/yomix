@@ -24,7 +24,6 @@ export const MangaDexChapterProvider: ChapterProvider = {
 			options?.translatedLanguage,
 		)
 		const next = offset + chapters.length
-
 		return {
 			chapters: chapters.map((chapter) => ({
 				id: chapter.id,
@@ -37,7 +36,7 @@ export const MangaDexChapterProvider: ChapterProvider = {
 			nextCursor: chapters.length > 0 && next < total ? String(next) : null,
 		}
 	},
-	async getChapterAssets(_, chapterId) {
+	async getChapterAssets({ chapterId }) {
 		const { baseUrl, chapter } = await getMangaChapter(chapterId)
 		const proxied = (dir: string, files: string[]) =>
 			files.map(
@@ -47,6 +46,8 @@ export const MangaDexChapterProvider: ChapterProvider = {
 		return {
 			pages: proxied("data", chapter.data),
 			thumbs: proxied("data-saver", chapter.dataSaver),
+			prev: null,
+			next: null,
 		}
 	},
 }

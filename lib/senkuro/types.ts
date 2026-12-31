@@ -24,7 +24,7 @@ interface SenkuroChapterPages {
 }
 
 export interface SenkuroChapterDetails extends Omit<SenkuroChapter, "createdAt"> {
-	prevSlug: "118907256770217517"
-	nextSlug: null
+	prevSlug: string | null
+	nextSlug: string | null
 	pages: SenkuroChapterPages[]
 }

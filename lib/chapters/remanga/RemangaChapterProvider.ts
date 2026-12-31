@@ -1,8 +1,8 @@
 import { unstable_cache } from "next/cache"
 
 import { getChapterDetail } from "@/lib/remanga/getChapterDetail"
-import { getMangaByName } from "@/lib/remanga/getMangaByName"
 import { getMangaChaptersList } from "@/lib/remanga/getMangaChaptersList"
+import { resolveManga } from "@/lib/remanga/resolveManga"
 
 import type { ChapterProvider } from "../types"
 
@@ -13,7 +13,7 @@ import { toRemangaSlug } from "./slug"
 const getBranch = unstable_cache(
 	async (externalId: string) => {
 		const slug = toRemangaSlug(externalId)
-		const manga = await getMangaByName(slug)
+		const manga = await resolveManga(slug)
 		const branch = manga?.branches?.[0]
 		return branch ? { id: String(branch.id), total: branch.count_chapters } : null
 	},
@@ -52,9 +52,9 @@ export const RemangaChapterProvider: ChapterProvider = {
 			nextCursor: nextCursor,
 		}
 	},
-	async getChapterAssets(_, chapterId) {
+	async getChapterAssets({ chapterId }) {
 		const chapterDetail = await getChapterDetail(chapterId)
 		const pages = chapterDetail.pages.map((page) => page[0].link)
-		return { pages }
+		return { pages, thumbs: [], prev: null, next: null }
 	},
 }
